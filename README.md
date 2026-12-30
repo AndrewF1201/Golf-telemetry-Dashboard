@@ -1,1 +1,26 @@
-# Golf-telemetry-Dashboard
+# Golf Telemetry Range Studio
+
+A FastAPI and Plotly.js dashboard for FlightScope Mevo+ launch monitor CSVs: 3D flight tracer, 2D dispersion map, club gapping table and session summaries.
+
+## Run it
+
+```bash
+cd Golf-Telemetry-dashboard
+pip install -r requirements.txt
+uvicorn backend.main:app --reload
+```
+
+Then open http://127.0.0.1:8000. Set `DEMO_MODE=true` to turn off uploads when hosting.
+
+## CSV columns
+
+`date, session_id, club, carry_yds, total_yds, offline_yds, ball_speed_mph, club_speed_mph, launch_deg, spin_rpm`
+
+Uploads are added to your history, and duplicate rows are skipped.
+
+## Tests
+
+```bash
+pytest
+node --test tests/stats.test.js
+```

@@ -1,0 +1,355 @@
+const MIN_SAMPLE = 8; // Clubs under 8 shots get greyed out so small samples don't skew averages
+
+const CLUB_COLORS = ["#e879f9", "#4ade80", "#facc15", "#ffffff", "#fb923c", "#a3e635"];
+
+const CLUB_LOFT_ORDER = {
+  "QI4D": 1, "Rogue ST DR": 2, "Stealth 2 3W": 3, "Qi35 5 Wood": 4,
+  "Paradym 4H": 5, "P790 4 Iron": 6, "P790 5i": 7, "P790 6i": 8,
+  "P790 7i": 9, "P790 8i": 10, "P790 9i": 11, "P790 PW": 12,
+  "MG5 48": 13, "Vokey 52": 14, "MG5 52": 14, "MG5 58": 15
+};
+
+const CLUB_IMAGES = {
+  "QI4D": "/images/qi4d.jpg",
+  "Stealth 2 3W": "/images/Stealth%202%203%20wood.jpeg",
+  "Qi35 5 Wood": "/images/qi35%205%20wood.jpeg",
+  "Paradym 4H": "/images/4%20hybrid%20callway.jpeg",
+  "P790 4 Iron": "/images/P%20790%20.jpeg",
+  "P790 5i": "/images/P%20790%20.jpeg",
+  "P790 6i": "/images/P%20790%20.jpeg",
+  "P790 8i": "/images/P%20790%20.jpeg",
+  "P790 9i": "/images/P%20790%20.jpeg",
+  "P790 PW": "/images/P%20790%20.jpeg",
+  "MG5 48": "/images/mg5%2048.jpeg",
+  "Vokey 52": "/images/Vokey%2052%20.jpeg"
+};
+
+const state = {
+  clubs: [],
+  sessions: [],
+  sessionTrend: [],
+  clubProgress: {},
+  activeClub: "QI4D",
+  compareClub: "NONE",
+  activeSession: "",
+  viewMode: "3D",
+  activeShotIndex: -1,
+  corridorWidth: 20,
+  lastOutliers: null,
+  demoMode: false,
+  replayTimer: null
+};
+
+// Escape CSV text before dropping it into innerHTML
+function esc(val) {
+  return String(val == null ? "" : val)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sortClubsByLoft(clubs) {
+  return clubs.slice().sort(function (a, b) {
+    const orderA = CLUB_LOFT_ORDER[a.club] || 99;
+    const orderB = CLUB_LOFT_ORDER[b.club] || 99;
+    return orderA !== orderB ? orderA - orderB : a.club.localeCompare(b.club);
+  });
+}
+
+function getVisibleClubs() {
+  if (state.activeClub === "ALL") return state.clubs;
+  const primary = state.clubs.filter(c => c.club === state.activeClub);
+  if (state.compareClub !== "NONE" && state.compareClub !== state.activeClub) {
+    return primary.concat(state.clubs.filter(c => c.club === state.compareClub));
+  }
+  return primary;
+}
+
+function getVisibleShots() {
+  const list = [];
+  getVisibleClubs().forEach(function (c, idx) {
+    const isCompare = state.compareClub !== "NONE" && c.club === state.compareClub && state.activeClub !== "ALL";
+    const color = isCompare ? "#38bdf8" : CLUB_COLORS[idx % CLUB_COLORS.length];
+    c.points.forEach(function (p) {
+      list.push(Object.assign({}, p, {
+        club: c.club,
+        color: color,
+        avg_carry: c.avg_carry,
+        std_offline: c.std_offline
+      }));
+    });
+  });
+  return list;
+}
+
+function setViewMode(mode) {
+  state.viewMode = mode;
+  document.getElementById("btn3D").classList.toggle("active", mode === "3D");
+  document.getElementById("btn2D").classList.toggle("active", mode === "2D");
+  document.getElementById("tableDrawer").classList.remove("open");
+  document.getElementById("btnTable").classList.remove("active");
+  document.getElementById("summaryDrawer").classList.remove("open");
+  document.getElementById("btnSummary").classList.remove("active");
+  document.getElementById("hingeBar").style.display = mode === "3D" ? "flex" : "none";
+  renderStage();
+}
+
+function toggleDrawer() {
+  const open = document.getElementById("tableDrawer").classList.toggle("open");
+  document.getElementById("btnTable").classList.toggle("active", open);
+  if (open) {
+    document.getElementById("summaryDrawer").classList.remove("open");
+    document.getElementById("btnSummary").classList.remove("active");
+  }
+}
+
+function toggleSummary() {
+  const open = document.getElementById("summaryDrawer").classList.toggle("open");
+  document.getElementById("btnSummary").classList.toggle("active", open);
+  if (open) {
+    document.getElementById("tableDrawer").classList.remove("open");
+    document.getElementById("btnTable").classList.remove("active");
+    renderSummary();
+  }
+}
+
+function showAllShots() {
+  stopReplay();
+  state.activeShotIndex = -1;
+  updateCards();
+  renderStage();
+}
+
+function stepShot(delta) {
+  const shots = getVisibleShots();
+  if (!shots.length) return;
+  if (state.activeShotIndex === -1) {
+    state.activeShotIndex = delta > 0 ? 0 : shots.length - 1;
+  } else {
+    state.activeShotIndex = (state.activeShotIndex + delta + shots.length) % shots.length;
+  }
+  updateCards();
+  renderStage();
+}
+
+function stopReplay() {
+  if (state.replayTimer) {
+    clearInterval(state.replayTimer);
+    state.replayTimer = null;
+    document.getElementById("btnPlay").classList.remove("active");
+    document.getElementById("playTitle").innerHTML = "Play Shot Replay <span class=\"kbd\">P</span>";
+    document.getElementById("playSub").textContent = "Auto-cycle session flights";
+  }
+}
+
+function toggleReplay() {
+  if (state.replayTimer) return stopReplay();
+  if (!getVisibleShots().length) return;
+  document.getElementById("btnPlay").classList.add("active");
+  document.getElementById("playTitle").innerHTML = "Pause Replay <span class=\"kbd\">P</span>";
+  document.getElementById("playSub").textContent = "Cycling flights...";
+  stepShot(1);
+  state.replayTimer = setInterval(() => stepShot(1), 1400);
+}
+
+function hingeCamera(val) {
+  Plotly.relayout("rangeChart", {
+    "scene.camera.eye": { x: parseFloat(val), y: -2.0, z: 0.04 },
+    "scene.camera.center": { x: 0.0, y: 0.25, z: 0.03 }
+  });
+}
+
+function resetHinge() {
+  document.getElementById("camHinge").value = 0;
+  hingeCamera(0);
+}
+
+function jumpToShot(club, carry, offline) {
+  document.getElementById("summaryDrawer").classList.remove("open");
+  document.getElementById("btnSummary").classList.remove("active");
+  state.activeClub = club;
+  document.getElementById("clubSelect").value = club;
+  updateClubImg();
+  const idx = getVisibleShots().findIndex(s => s.carry_yds === carry && s.offline_yds === offline);
+  state.activeShotIndex = idx >= 0 ? idx : 0;
+  setViewMode("3D");
+  updateCards();
+  renderStage();
+}
+
+function updateYardRec() {
+  const target = parseFloat(document.getElementById("targetYardInput").value);
+  const out = document.getElementById("yardRecText");
+  // Only recommend clubs with enough shots to trust the average
+  const reliable = state.clubs.filter(c => c.shots >= MIN_SAMPLE);
+  if (!target || !reliable.length) {
+    out.textContent = "yd";
+    return;
+  }
+  const best = reliable.reduce((a, b) => Math.abs(b.avg_carry - target) < Math.abs(a.avg_carry - target) ? b : a);
+  out.textContent = best.club + " (" + best.avg_carry + "y)";
+}
+
+async function loadData(isInitial) {
+  stopReplay();
+  const outliers = document.getElementById("outlierToggle").checked;
+
+  if (isInitial || state.lastOutliers !== outliers) {
+    state.lastOutliers = outliers;
+    await fetchSessionMeta();
+    if (isInitial) {
+      // Open on the most recent session (last in chronological order)
+      state.activeSession = state.sessions.length ? state.sessions[state.sessions.length - 1] : "ALL";
+    }
+  }
+
+  document.getElementById("uploadWrap").style.display = state.demoMode ? "none" : "inline-flex";
+
+  const sel = document.getElementById("sessionSelect");
+  const sessionVal = isInitial ? state.activeSession : (sel.value || "ALL");
+  state.activeSession = sessionVal;
+
+  const data = await fetchTelemetry(sessionVal, outliers);
+  state.clubs = sortClubsByLoft(data.clubs);
+  state.activeShotIndex = -1;
+  document.getElementById("shotTotalLabel").textContent = data.total_shots + " Shots";
+
+  sel.innerHTML = "<option value=\"ALL\">All Sessions (" + state.sessions.length + ")</option>"
+    + state.sessions.map(s => "<option value=\"" + esc(s) + "\">" + esc(s) + "</option>").join("");
+  sel.value = sessionVal;
+
+  const clubSel = document.getElementById("clubSelect");
+  const curC = state.activeClub;
+  clubSel.innerHTML = "<option value=\"ALL\">All Clubs</option>"
+    + state.clubs.map(c => "<option value=\"" + esc(c.club) + "\">" + esc(c.club) + "</option>").join("");
+  clubSel.value = state.clubs.some(c => c.club === curC) ? curC : (state.clubs.length ? state.clubs[0].club : "ALL");
+  state.activeClub = clubSel.value;
+
+  const cmpSel = document.getElementById("compareSelect");
+  const curCmp = state.compareClub;
+  cmpSel.innerHTML = "<option value=\"NONE\">vs. None</option>"
+    + state.clubs.map(c => "<option value=\"" + esc(c.club) + "\">vs. " + esc(c.club) + "</option>").join("");
+  cmpSel.value = state.clubs.some(c => c.club === curCmp) ? curCmp : "NONE";
+  state.compareClub = cmpSel.value;
+
+  updateClubImg();
+  updateCards();
+  updateYardRec();
+  renderTable();
+  if (document.getElementById("summaryDrawer").classList.contains("open")) renderSummary();
+  renderStage();
+}
+
+function updateClubImg() {
+  const img = document.getElementById("clubImg");
+  const src = CLUB_IMAGES[state.activeClub];
+  img.style.display = src ? "block" : "none";
+  if (src) img.src = src;
+}
+
+function updateCards() {
+  const shots = getVisibleShots();
+  if (!shots.length) return;
+
+  if (state.activeShotIndex >= 0 && shots[state.activeShotIndex]) {
+    const s = shots[state.activeShotIndex];
+    const dir = s.offline_yds < 0 ? "L" : (s.offline_yds > 0 ? "R" : "CTR");
+    document.getElementById("mCarry").textContent = s.carry_yds;
+    document.getElementById("mCarrySub").textContent = s.club + " \u2022 Avg " + s.avg_carry;
+    document.getElementById("mSpin").textContent = s.spin_rpm;
+    document.getElementById("mSpinSub").textContent = "Launch: " + s.launch_deg + "\u00b0";
+    document.getElementById("mTotal").textContent = s.total_yds;
+    document.getElementById("mTotalSub").textContent = "Offline: " + Math.abs(s.offline_yds).toFixed(1) + "y " + dir;
+    document.getElementById("mRoll").textContent = (s.total_yds - s.carry_yds).toFixed(1);
+    document.getElementById("mRollSub").textContent = "Shot #" + (state.activeShotIndex + 1);
+    document.getElementById("mBall").textContent = s.ball_speed_mph;
+    document.getElementById("mBallSub").textContent = "Club: " + s.club_speed_mph + " mph";
+    document.getElementById("shotIdxLabel").textContent = state.activeShotIndex + 1;
+    document.getElementById("shotCountLabel").textContent = "of " + shots.length;
+  } else {
+    const c = state.activeClub === "ALL" ? state.clubs[0] : state.clubs.find(x => x.club === state.activeClub);
+    if (!c) return;
+    document.getElementById("mCarry").textContent = c.avg_carry;
+    document.getElementById("mCarrySub").textContent = c.club + " avg";
+    document.getElementById("mSpin").textContent = c.avg_spin;
+    document.getElementById("mSpinSub").textContent = "Launch: " + c.avg_launch + "\u00b0";
+    document.getElementById("mTotal").textContent = c.avg_total;
+    document.getElementById("mTotalSub").textContent = "Offline \u03c3: \u00b1" + c.std_offline + "y";
+    document.getElementById("mRoll").textContent = (c.avg_total - c.avg_carry).toFixed(1);
+    document.getElementById("mRollSub").textContent = c.shots + " shots avg";
+    document.getElementById("mBall").textContent = c.avg_ball_speed;
+    document.getElementById("mBallSub").textContent = "Club: " + c.avg_club_speed + " mph";
+    document.getElementById("shotIdxLabel").textContent = "ALL";
+    document.getElementById("shotCountLabel").textContent = "of " + shots.length;
+  }
+}
+
+// Calculate Gap to Next AFTER sorting by loft so the table matches row order
+function renderTable() {
+  const gaps = carryGaps(state.clubs);
+  document.getElementById("gappingBody").innerHTML = state.clubs.map((c, idx) => {
+    const gap = gaps[idx] !== null ? gaps[idx].toFixed(1) + " yds" : "—";
+    const lowSample = c.shots < MIN_SAMPLE;
+    const pct = c.avg_carry > 0 ? offlinePct(c).toFixed(1) + "%" : "—";
+    const cls = (state.activeClub === c.club ? "active-row " : "") + (lowSample ? "low-sample" : "");
+
+    return "<tr class=\"" + cls.trim() + "\">"
+      + "<td><b>" + esc(c.club) + "</b>" + (lowSample ? " <small style='color:var(--muted);'>(&lt;" + MIN_SAMPLE + " shots)</small>" : "") + "</td>"
+      + "<td>" + c.shots + "</td>"
+      + "<td>" + c.avg_carry + " yds</td>"
+      + "<td>" + gap + "</td>"
+      + "<td>&plusmn;" + c.std_carry + " yds</td>"
+      + "<td>&plusmn;" + c.std_offline + " yds (" + pct + ")</td>"
+      + "<td>" + c.avg_ball_speed + " mph</td>"
+      + "<td>" + c.avg_club_speed + " mph</td>"
+      + "<td>" + c.avg_spin + " rpm</td>"
+      + "</tr>";
+  }).join("");
+}
+
+document.getElementById("sessionSelect").addEventListener("change", () => loadData(false));
+
+document.getElementById("outlierToggle").addEventListener("change", () => loadData(false));
+
+document.getElementById("corridorSelect").addEventListener("change", e => {
+  state.corridorWidth = parseInt(e.target.value, 10) || 0;
+  renderStage();
+  if (document.getElementById("summaryDrawer").classList.contains("open")) renderSummary();
+});
+
+document.getElementById("clubSelect").addEventListener("change", e => {
+  state.activeClub = e.target.value;
+  state.activeShotIndex = -1;
+  updateClubImg(); updateCards(); renderTable(); renderStage();
+});
+
+document.getElementById("compareSelect").addEventListener("change", e => {
+  state.compareClub = e.target.value;
+  state.activeShotIndex = -1;
+  updateCards(); renderStage();
+});
+
+document.getElementById("csvUpload").addEventListener("change", async e => {
+  if (!e.target.files.length) return;
+  const { ok, body } = await uploadCsv(e.target.files[0]);
+  if (ok) {
+    alert("Added " + body.added + " new shots (skipped " + body.skipped_duplicates + " duplicates).");
+    loadData(true);
+  } else {
+    alert(body.error || "Upload failed");
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.key === "ArrowRight") stepShot(1);
+  else if (e.key === "ArrowLeft") stepShot(-1);
+  else if (e.key === " ") { e.preventDefault(); showAllShots(); }
+  else if (e.key.toLowerCase() === "s") toggleSummary();
+  else if (e.key.toLowerCase() === "t") toggleDrawer();
+  else if (e.key.toLowerCase() === "p") toggleReplay();
+});
+
+loadData(true);

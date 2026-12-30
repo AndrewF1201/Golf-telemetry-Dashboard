@@ -61,10 +61,5 @@ def summarize_clubs(df: pd.DataFrame, filter_outliers: bool = False):
 
     # Sort from longest club to shortest club
     summaries.sort(key=lambda s: s["avg_carry"], reverse=True)
-    for i in range(len(summaries)):
-        if i == len(summaries) - 1:
-            summaries[i]["gap_to_next"] = None
-        else:
-            summaries[i]["gap_to_next"] = round(summaries[i]["avg_carry"] - summaries[i + 1]["avg_carry"], 1)
 
     return summaries

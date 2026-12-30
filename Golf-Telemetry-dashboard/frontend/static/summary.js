@@ -1,0 +1,105 @@
+// Small inline SVG sparkline with dots and yard labels for every session
+function miniChartSVG(entries) {
+  const vals = entries.map(e => e.std_offline);
+  const maxV = Math.max(...vals) || 1;
+  const minV = Math.min(...vals);
+  const w = 180, h = 42;
+  const pts = entries.map((e, i) => {
+    const x = (i / Math.max(1, entries.length - 1)) * (w - 28) + 14;
+    const y = h - 15 - ((e.std_offline - minV) / Math.max(0.5, maxV - minV)) * (h - 24);
+    return { x: x.toFixed(1), y: y.toFixed(1), v: e.std_offline, d: e.date };
+  });
+  const poly = pts.map(p => p.x + "," + p.y).join(" ");
+  const dots = pts.map(p =>
+    "<circle cx='" + p.x + "' cy='" + p.y + "' r='3' fill='#4ade80'><title>" + esc(p.d) + ": ±" + p.v + "y</title></circle>"
+    + "<text x='" + p.x + "' y='" + (h - 2) + "' fill='#9aa89e' font-size='8' text-anchor='middle'>" + p.v + "y</text>"
+  ).join("");
+  return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:4px;'><polyline fill='none' stroke='#22c55e' stroke-width='2' points='" + poly + "' />" + dots + "</svg>";
+}
+
+function renderClubProgressHTML() {
+  const history = state.clubProgress || {};
+  const clubs = Object.keys(history).filter(name => history[name].length >= 2);
+  if (!clubs.length) return "<div class='m-sub' style='margin-top:6px;'>Hit the same club in 2+ sessions to see per-club trends.</div>";
+  clubs.sort((a, b) => (CLUB_LOFT_ORDER[a] || 99) - (CLUB_LOFT_ORDER[b] || 99));
+
+  return clubs.map(name => {
+    const entries = history[name];
+    const first = entries[0], last = entries[entries.length - 1];
+    const delta = +(last.std_offline - first.std_offline).toFixed(1);
+    const color = delta < 0 ? "#4ade80" : (delta > 0 ? "#fb923c" : "#9aa89e");
+    return "<div style='display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13px;'>"
+      + "<div><b>" + esc(name) + "</b> <span style='color:var(--muted); font-size:11px;'>(" + esc(first.date) + " &rarr; " + esc(last.date) + ")</span>"
+      + miniChartSVG(entries) + "</div>"
+      + "<div style='text-align:right; white-space:nowrap;'>"
+      + "<span style='color:" + color + "; font-weight:700;'>" + (delta === 0 ? "Even" : ("&sigma; " + (delta < 0 ? "down " : "up ") + Math.abs(delta) + " yds")) + "</span>"
+      + "<div style='color:var(--muted); font-size:11px;'>&plusmn;" + last.std_offline + "y (" + last.offline_pct + "% of carry)</div>"
+      + "</div></div>";
+  }).join("");
+}
+
+function renderTrendSVG() {
+  if (state.sessionTrend.length < 2) return "";
+  const vals = state.sessionTrend.map(t => t.avgPct);
+  const maxV = Math.max(...vals) || 1, minV = Math.min(...vals);
+  const w = 320, h = 58;
+  const pts = vals.map((v, i) => {
+    const x = (i / (vals.length - 1)) * (w - 20) + 10;
+    const y = h - 10 - ((v - minV) / Math.max(0.5, maxV - minV)) * (h - 20);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+  return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:6px;'><polyline fill='none' stroke='#22c55e' stroke-width='2.5' points='" + pts + "' /></svg>";
+}
+
+function renderSummary() {
+  const container = document.getElementById("summaryContent");
+  const allShots = [];
+  state.clubs.forEach(c => c.points.forEach(p => allShots.push(Object.assign({}, p, { club: c.club }))));
+  if (!allShots.length) { container.innerHTML = "<p style='color:var(--muted);'>No shots loaded.</p>"; return; }
+
+  const { biggestMiss, missDir, leftPct, rightPct } = missStats(allShots);
+
+  // Respect corridor Off instead of silently defaulting to 20y
+  const cw = state.corridorWidth;
+  let hitCard = "<div class='m-val' style='font-size:20px;'>Off</div><div class='m-sub'>Enable corridor to score</div>";
+  if (cw > 0) {
+    const hits = countInside(allShots, cw);
+    hitCard = "<div class='m-val'>" + Math.round((hits / allShots.length) * 100) + "%</div><div class='m-sub'>" + hits + "/" + allShots.length + " inside &plusmn;" + cw + "y</div>";
+  }
+
+  const { tightest, widest } = rankClubs(state.clubs, MIN_SAMPLE);
+
+  const tips = [];
+  if (Math.abs(leftPct - rightPct) >= 18) {
+    tips.push("Your dominant miss is <b>" + (leftPct > rightPct ? "LEFT" : "RIGHT") + " (" + Math.max(leftPct, rightPct) + "% of shots)</b>. Put an alignment stick on your start line and hit 15 smooth 75% swings.");
+  } else {
+    tips.push("Misses are balanced (<b>" + leftPct + "% L / " + rightPct + "% R</b>). Focus on tightening total dispersion instead of chasing a one-way miss.");
+  }
+  if (widest) {
+    tips.push("<b>" + esc(widest.club) + "</b> had the widest relative spread (<b>" + offlinePct(widest).toFixed(1) + "% of carry</b>, &plusmn;" + widest.std_offline + "y). Run a 9-shot dispersion ladder next session.");
+  }
+  if (tightest) {
+    tips.push("<b>Confidence anchor:</b> <b>" + esc(tightest.club) + "</b> was your tightest club at <b>" + offlinePct(tightest).toFixed(1) + "% of carry</b> (&plusmn;" + tightest.std_offline + "y).");
+  }
+
+  const sid = state.activeSession === "ALL" ? "All Sessions" : state.activeSession;
+  const safeClub = String(biggestMiss.club).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+  container.innerHTML =
+    "<div style='display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:16px;'>"
+    + "<div class='m-card'><div class='m-label'>Session</div><div class='m-val' style='font-size:20px;'>" + esc(sid) + "</div><div class='m-sub'>" + allShots.length + " shots &bull; FlightScope Mevo+</div></div>"
+    + "<div class='m-card'><div class='m-label'>Fairway Hit %</div>" + hitCard + "</div>"
+    + "<div class='m-card'><div class='m-label'>Miss Split</div><div class='m-val'>" + leftPct + "% / " + rightPct + "%</div><div class='m-sub'>Left vs. Right (&gt;2y off)</div></div>"
+    + "<div class='m-card'><div class='m-label'>Biggest Miss</div><div class='m-val'>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + "y " + missDir[0] + "</div><div class='m-sub'>" + esc(biggestMiss.club) + " (" + biggestMiss.carry_yds + "y)</div></div>"
+    + "</div>"
+    + "<div class='m-card' style='margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:14px;'>"
+    + "<div><div class='m-label'>Biggest Miss Breakdown</div>"
+    + "<p style='margin:6px 0 0; font-size:14px; color:#e6efe8;'>Largest miss: <b>" + esc(biggestMiss.club) + "</b> finishing <b>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + " yds " + missDir.toLowerCase() + "</b> (" + biggestMiss.carry_yds + "y carry, " + biggestMiss.launch_deg + "&deg; launch, " + biggestMiss.spin_rpm + " rpm).</p></div>"
+    + "<button class='pill' onclick=\"jumpToShot('" + safeClub + "', " + biggestMiss.carry_yds + ", " + biggestMiss.offline_yds + ")\">Jump to Shot in 3D</button>"
+    + "</div>"
+    + "<div style='display:grid; grid-template-columns:1.4fr 1fr; gap:12px;'>"
+    + "<div class='m-card'><div class='m-label'>What to Work On Next Time</div><ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>" + tips.map(t => "<li style='margin-bottom:6px;'>" + t + "</li>").join("") + "</ul></div>"
+    + "<div class='m-card'><div class='m-label'>Avg Offline % of Carry</div><div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>" + renderTrendSVG() + "</div>"
+    + "</div>"
+    + "<div class='m-card' style='margin-top:12px;'><div class='m-label'>Progress Per Club Over Time</div>" + renderClubProgressHTML() + "</div>";
+}
