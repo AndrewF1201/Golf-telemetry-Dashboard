@@ -18,26 +18,19 @@
       --text: #ffffff;
       --muted: #9aa89e;
       --accent: #22c55e;
-      --accent-dark: #15803d;
-      --compare: #38bdf8;
     }
 
     * { box-sizing: border-box; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow-x: hidden; }
     .serif { font-family: "Roboto Slab", Georgia, serif; }
-    .num { font-family: "Barlow Condensed", "Inter", sans-serif; font-variant-numeric: tabular-nums; }
 
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
+    .app { display: flex; flex-direction: column; height: 100vh; }
 
-    /* Top Landscape 3-Group Pill Header */
+    /* Top bar split into 3 clean groups */
     .top-bar {
       height: 64px;
       padding: 0 16px;
-      background: #080b09;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -46,434 +39,104 @@
       flex-shrink: 0;
       z-index: 30;
     }
-    .bar-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
+    .bar-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
     .brand-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: #141c17;
-      border: 1px solid rgba(34, 197, 94, 0.45);
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 13px; border-radius: 999px;
+      background: #141c17; border: 1px solid rgba(34, 197, 94, 0.45);
       white-space: nowrap;
     }
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-    .brand-chip span {
-      font-family: "Roboto Slab", serif;
-      font-weight: 800;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .brand-chip span { font-family: "Roboto Slab", serif; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
 
     .pill {
-      background: var(--card);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-      white-space: nowrap;
+      background: var(--card); color: #fff;
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 13px; font-size: 12px; font-weight: 600;
+      outline: none; cursor: pointer; white-space: nowrap;
     }
     .pill:hover { border-color: rgba(255, 255, 255, 0.35); background: var(--card-hover); }
 
     select.pill {
-      appearance: none;
-      -webkit-appearance: none;
-      padding-right: 26px;
+      appearance: none; -webkit-appearance: none; padding-right: 26px;
       background-image: linear-gradient(45deg, transparent 50%, #9aa89e 50%), linear-gradient(135deg, #9aa89e 50%, transparent 50%);
       background-position: calc(100% - 14px) center, calc(100% - 9px) center;
-      background-size: 5px 5px, 5px 5px;
-      background-repeat: no-repeat;
+      background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
     }
 
-    .player-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #e6efe8;
-      white-space: nowrap;
-    }
-    .hw-pill {
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
+    .player-pill { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; color: #e6efe8; }
+    .hw-pill { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; }
 
-    .club-pill {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--card);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      border-radius: 999px;
-      padding: 3px 10px 3px 4px;
-    }
+    .club-pill { display: flex; align-items: center; gap: 7px; background: var(--card); border: 1px solid rgba(34, 197, 94, 0.45); border-radius: 999px; padding: 3px 10px 3px 4px; }
     .club-pill.compare { border-color: rgba(56, 189, 248, 0.45); }
-    .club-pill img {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #fff;
-      object-fit: contain;
-      padding: 2px;
-    }
-    .club-pill select {
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-family: "Roboto Slab", serif;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      outline: none;
-    }
+    .club-pill img { width: 26px; height: 26px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; }
+    .club-pill select { background: transparent; border: none; color: #fff; font-family: "Roboto Slab", serif; font-size: 12px; font-weight: 700; cursor: pointer; outline: none; }
 
-    .shot-badge {
-      background: #141a16;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #dcfce7;
-      white-space: nowrap;
-    }
+    .shot-badge { background: #141a16; border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 800; color: #dcfce7; }
 
-    /* Main Workspace: Left Navigation Sidebar + Full-Bleed Range Stage */
-    .workspace {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 224px 1fr;
-      min-height: 0;
-      position: relative;
-    }
+    /* Main layout: left sidebar + stage */
+    .workspace { flex: 1; display: grid; grid-template-columns: 224px 1fr; min-height: 0; position: relative; }
 
-    /* Left Navigation Rail (Full Descriptive Buttons) */
     .left-sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 25;
-      overflow-y: auto;
+      background: var(--surface); border-right: 1px solid var(--border);
+      padding: 14px 12px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 12px; z-index: 25; overflow-y: auto;
     }
-    .nav-section-title {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      padding: 0 4px 4px;
-    }
-    .nav-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .nav-section-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 0 4px 4px; }
+    .nav-stack { display: flex; flex-direction: column; gap: 7px; }
     .nav-btn {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 11px;
-      text-align: left;
-      color: #fff;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      transition: all 0.14s ease;
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 11px; text-align: left; color: #fff;
+      cursor: pointer; display: flex; flex-direction: column; gap: 2px;
     }
-    .nav-btn:hover {
-      background: var(--card-hover);
-      border-color: rgba(255, 255, 255, 0.34);
-    }
-    .nav-btn.active {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: var(--accent);
-      box-shadow: inset 3px 0 0 var(--accent);
-    }
-    .nav-btn strong {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-btn small {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.2;
-    }
-    .nav-btn.active small {
-      color: #bbf7d0;
-    }
-    .kbd {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 4px;
-      padding: 1px 5px;
-    }
+    .nav-btn:hover { background: var(--card-hover); border-color: rgba(255, 255, 255, 0.34); }
+    .nav-btn.active { background: rgba(34, 197, 94, 0.16); border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+    .nav-btn strong { font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .nav-btn small { font-size: 11px; color: var(--muted); }
+    .nav-btn.active small { color: #bbf7d0; }
+    .kbd { font-size: 10px; font-weight: 700; color: var(--muted); background: rgba(255, 255, 255, 0.08); border-radius: 4px; padding: 1px 5px; }
 
-    /* Shot Stepper Box at Bottom of Left Sidebar */
-    .stepper-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .stepper-count {
-      text-align: center;
-      line-height: 1.1;
-    }
-    .stepper-count strong {
-      font-family: "Barlow Condensed", sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-    }
-    .stepper-count span {
-      font-size: 12px;
-      color: var(--muted);
-      margin-left: 4px;
-    }
-    .stepper-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .step-btn {
-      background: #1b241e;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 0;
-      cursor: pointer;
-    }
+    .stepper-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .stepper-count { text-align: center; line-height: 1.1; }
+    .stepper-count strong { font-family: "Barlow Condensed", sans-serif; font-size: 24px; font-weight: 800; }
+    .stepper-count span { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .stepper-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .step-btn { background: #1b241e; border: 1px solid var(--border); border-radius: 8px; color: #fff; font-size: 12px; font-weight: 700; padding: 7px 0; cursor: pointer; }
     .step-btn:hover { background: #26332a; }
 
-    /* Full-Bleed Range Stage */
-    .stage {
-      position: relative;
-      overflow: hidden;
-      background: #000000;
-    }
-    #rangeChart {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
+    .stage { position: relative; overflow: hidden; background: #000000; }
+    #rangeChart { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-    /* Floating Stacked Metric Cards on Stage Left */
-    .metric-rail {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      bottom: 38px;
-      width: 152px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      z-index: 20;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-    .m-card {
-      background: rgba(16, 22, 18, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 12px;
-      padding: 9px 11px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
-    }
-    .m-label {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #051108;
-      background: var(--accent);
-      padding: 2px 7px;
-      border-radius: 4px;
-      margin-bottom: 3px;
-    }
-    .m-label span { font-weight: 700; text-transform: none; opacity: 0.9; }
-    .m-val {
-      font-family: "Barlow Condensed", sans-serif;
-      font-size: 30px;
-      font-weight: 800;
-      line-height: 1.05;
-      margin-top: 2px;
-      color: #ffffff;
-    }
-    .m-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .metric-rail { position: absolute; top: 14px; left: 14px; bottom: 38px; width: 152px; display: flex; flex-direction: column; gap: 9px; z-index: 20; overflow-y: auto; }
+    .m-card { background: rgba(16, 22, 18, 0.92); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; padding: 9px 11px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7); }
+    .m-label { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #051108; background: var(--accent); padding: 2px 7px; border-radius: 4px; margin-bottom: 3px; }
+    .m-label span { font-weight: 700; text-transform: none; }
+    .m-val { font-family: "Barlow Condensed", sans-serif; font-size: 30px; font-weight: 800; line-height: 1.05; margin-top: 2px; }
+    .m-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    /* Subtle Mevo+ disclaimer footer */
-    .source-note {
-      position: absolute;
-      bottom: 12px;
-      left: 16px;
-      font-size: 11px;
-      color: rgba(154, 168, 158, 0.72);
-      z-index: 20;
-      pointer-events: none;
-    }
+    .source-note { position: absolute; bottom: 12px; left: 16px; font-size: 11px; color: rgba(154, 168, 158, 0.72); z-index: 20; pointer-events: none; }
 
-    /* Top-right quick utility bar */
-    .stage-tools {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 25;
-    }
-    .yard-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(16, 22, 18, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .yard-box input {
-      width: 52px;
-      background: #0a0f0c;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: #fff;
-      font-family: "Barlow Condensed", sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 2px 7px;
-      text-align: center;
-      outline: none;
-    }
-    .yard-rec {
-      color: #86efac;
-      font-weight: 700;
-      font-size: 11px;
-      white-space: nowrap;
-    }
+    .stage-tools { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 8px; z-index: 25; }
+    .yard-box { display: flex; align-items: center; gap: 6px; background: rgba(16, 22, 18, 0.92); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 4px 10px; font-size: 11px; color: var(--muted); }
+    .yard-box input { width: 52px; background: #0a0f0c; border: 1px solid var(--border); border-radius: 999px; color: #fff; font-family: "Barlow Condensed", sans-serif; font-size: 14px; font-weight: 700; padding: 2px 7px; text-align: center; outline: none; }
+    .yard-rec { color: #86efac; font-weight: 700; font-size: 11px; }
 
-    /* Bottom-right Left/Right camera hinge control */
-    .hinge-bar {
-      position: absolute;
-      bottom: 14px;
-      right: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(16, 22, 18, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      padding: 6px 14px;
-      z-index: 25;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #d6e2d9;
-    }
-    .hinge-bar input[type="range"] {
-      width: 150px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .hinge-reset {
-      background: #1f2a23;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .hinge-reset:hover { background: #2a392f; }
+    .hinge-bar { position: absolute; bottom: 14px; right: 14px; display: flex; align-items: center; gap: 10px; background: rgba(16, 22, 18, 0.92); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 6px 14px; z-index: 25; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #d6e2d9; }
+    .hinge-bar input[type="range"] { width: 150px; accent-color: var(--accent); cursor: pointer; }
+    .hinge-reset { background: #1f2a23; color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 3px 9px; font-size: 10px; font-weight: 700; cursor: pointer; }
 
-    /* Slide-out Drawers (Table + Summary) */
-    .drawer {
-      position: fixed;
-      inset: 64px 0 0 224px;
-      background: rgba(6, 9, 7, 0.97);
-      backdrop-filter: blur(14px);
-      z-index: 35;
-      padding: 20px 24px;
-      overflow-y: auto;
-      display: none;
-    }
+    .drawer { position: fixed; inset: 64px 0 0 224px; background: rgba(6, 9, 7, 0.97); backdrop-filter: blur(14px); z-index: 35; padding: 20px 24px; overflow-y: auto; display: none; }
     .drawer.open { display: block; }
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #0d120f;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+
+    table { width: 100%; border-collapse: collapse; background: #0d120f; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-    th {
-      background: #141c17;
-      color: #d0dfd4;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
+    th { background: #141c17; color: #d0dfd4; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
     td { font-family: "Barlow Condensed", sans-serif; font-size: 16px; }
     td:first-child { font-family: "Roboto Slab", serif; font-size: 13px; }
     tr.active-row { background: rgba(34, 197, 94, 0.16); }
+    tr.low-sample { opacity: 0.45; }
     label.pill-upload { display: inline-flex; align-items: center; }
 
     @media print {
@@ -485,13 +148,9 @@
 </head>
 <body>
   <div class="app">
-    <!-- Top 3-Group Pill Header -->
     <header class="top-bar">
       <div class="bar-group">
-        <div class="brand-chip">
-          <div class="brand-dot"></div>
-          <span>Telemetry</span>
-        </div>
+        <div class="brand-chip"><div class="brand-dot"></div><span>Telemetry</span></div>
         <div class="player-pill">andrewfisher</div>
         <div class="hw-pill" title="Data captured with FlightScope Mevo+">Mevo+</div>
       </div>
@@ -502,7 +161,7 @@
           <img id="clubImg" src="/images/qi4d.jpg" alt="Club" style="display:none;" />
           <select id="clubSelect"></select>
         </div>
-        <div class="club-pill compare" title="Overlay a second club for A/B comparison">
+        <div class="club-pill compare" title="Overlay a second club">
           <select id="compareSelect"><option value="NONE">vs. None</option></select>
         </div>
       </div>
@@ -511,7 +170,7 @@
         <label class="pill" style="display:flex;align-items:center;gap:6px;">
           <input type="checkbox" id="outlierToggle" /> IQR Filter
         </label>
-        <label class="pill pill-upload">
+        <label class="pill pill-upload" id="uploadWrap">
           Upload CSV
           <input type="file" id="csvUpload" accept=".csv" style="display:none;" />
         </label>
@@ -519,9 +178,7 @@
       </div>
     </header>
 
-    <!-- Main Landscape Range Workspace -->
     <div class="workspace">
-      <!-- Left Full-Name Navigation Sidebar -->
       <aside class="left-sidebar">
         <div class="nav-stack">
           <div class="nav-section-title">Range Views</div>
@@ -555,7 +212,6 @@
           </button>
         </div>
 
-        <!-- Shot Stepper -->
         <div class="stepper-box">
           <div class="nav-section-title" style="padding:0; text-align:center;">Active Shot</div>
           <div class="stepper-count">
@@ -569,57 +225,32 @@
         </div>
       </aside>
 
-      <!-- Full-Bleed Range Stage -->
       <div class="stage">
         <div id="rangeChart"></div>
 
-        <!-- Floating Stacked Telemetry Cards -->
         <aside class="metric-rail">
-          <div class="m-card">
-            <div class="m-label">Carry <span>yds</span></div>
-            <div class="m-val" id="mCarry">—</div>
-            <div class="m-sub" id="mCarrySub">Avg: —</div>
-          </div>
-          <div class="m-card">
-            <div class="m-label">Spin <span>rpm</span></div>
-            <div class="m-val" id="mSpin">—</div>
-            <div class="m-sub" id="mSpinSub">Launch: —</div>
-          </div>
-          <div class="m-card">
-            <div class="m-label">Total <span>yds</span></div>
-            <div class="m-val" id="mTotal">—</div>
-            <div class="m-sub" id="mTotalSub">Offline: —</div>
-          </div>
-          <div class="m-card">
-            <div class="m-label">Roll <span>yds</span></div>
-            <div class="m-val" id="mRoll">—</div>
-            <div class="m-sub" id="mRollSub">Carry + Roll</div>
-          </div>
-          <div class="m-card">
-            <div class="m-label">Ball Spd <span>mph</span></div>
-            <div class="m-val" id="mBall">—</div>
-            <div class="m-sub" id="mBallSub">Club: —</div>
-          </div>
+          <div class="m-card"><div class="m-label">Carry <span>yds</span></div><div class="m-val" id="mCarry">—</div><div class="m-sub" id="mCarrySub">Avg: —</div></div>
+          <div class="m-card"><div class="m-label">Spin <span>rpm</span></div><div class="m-val" id="mSpin">—</div><div class="m-sub" id="mSpinSub">Launch: —</div></div>
+          <div class="m-card"><div class="m-label">Total <span>yds</span></div><div class="m-val" id="mTotal">—</div><div class="m-sub" id="mTotalSub">Offline: —</div></div>
+          <div class="m-card"><div class="m-label">Roll <span>yds</span></div><div class="m-val" id="mRoll">—</div><div class="m-sub" id="mRollSub">Carry + Roll</div></div>
+          <div class="m-card"><div class="m-label">Ball Spd <span>mph</span></div><div class="m-val" id="mBall">—</div><div class="m-sub" id="mBallSub">Club: —</div></div>
         </aside>
 
-        <!-- Top-Right Stage Tools -->
         <div class="stage-tools">
           <select id="corridorSelect" class="pill" title="Fairway target corridor width">
             <option value="0">Corridor: Off</option>
             <option value="15">Corridor: ±15y</option>
             <option value="20" selected>Corridor: ±20y</option>
           </select>
-          <div class="yard-box" title="Type a target distance to find your best club">
+          <div class="yard-box" title="Type a yardage to get your best club (ignores clubs with under 8 shots)">
             <span>Target</span>
             <input type="number" id="targetYardInput" min="30" max="320" placeholder="112" oninput="updateYardRec()" />
             <span class="yard-rec" id="yardRecText">yd</span>
           </div>
         </div>
 
-        <!-- Subtle Hardware Disclaimer Footer -->
         <div class="source-note">Source: FlightScope Mevo+ &bull; Range telemetry</div>
 
-        <!-- Bottom-Right Hinged Left/Right Camera Slider -->
         <div class="hinge-bar" id="hingeBar">
           <span>&#9664; L</span>
           <input type="range" id="camHinge" min="-0.85" max="0.85" step="0.01" value="0" oninput="hingeCamera(this.value)" />
@@ -629,7 +260,6 @@
       </div>
     </div>
 
-    <!-- Collapsible Club Gapping Table Drawer -->
     <section class="drawer" id="tableDrawer">
       <div class="drawer-head">
         <h2 class="serif" style="margin:0; font-size:20px;">Club Gapping &amp; Dispersion Summary (Sorted by Loft)</h2>
@@ -643,7 +273,7 @@
             <th>Avg Carry</th>
             <th>Gap to Next</th>
             <th>Carry &sigma;</th>
-            <th>Offline &sigma;</th>
+            <th>Offline &sigma; (% carry)</th>
             <th>Ball Spd</th>
             <th>Club Spd</th>
             <th>Spin</th>
@@ -653,7 +283,6 @@
       </table>
     </section>
 
-    <!-- Collapsible Session Summary & Coach's Report Drawer -->
     <section class="drawer" id="summaryDrawer">
       <div class="drawer-head">
         <h2 class="serif" style="margin:0; font-size:20px;">Session Summary &amp; Next Practice Plan</h2>
@@ -667,25 +296,14 @@
   </div>
 
   <script>
+    const MIN_SAMPLE = 8; // Clubs under 8 shots get greyed out so small samples don't skew averages
     const CLUB_COLORS = ["#e879f9", "#4ade80", "#facc15", "#ffffff", "#fb923c", "#a3e635"];
 
     const CLUB_LOFT_ORDER = {
-      "QI4D": 1,
-      "Rogue ST DR": 2,
-      "Stealth 2 3W": 3,
-      "Qi35 5 Wood": 4,
-      "Paradym 4H": 5,
-      "P790 4 Iron": 6,
-      "P790 5i": 7,
-      "P790 6i": 8,
-      "P790 7i": 9,
-      "P790 8i": 10,
-      "P790 9i": 11,
-      "P790 PW": 12,
-      "MG5 48": 13,
-      "Vokey 52": 14,
-      "MG5 52": 14,
-      "MG5 58": 15
+      "QI4D": 1, "Rogue ST DR": 2, "Stealth 2 3W": 3, "Qi35 5 Wood": 4,
+      "Paradym 4H": 5, "P790 4 Iron": 6, "P790 5i": 7, "P790 6i": 8,
+      "P790 7i": 9, "P790 8i": 10, "P790 9i": 11, "P790 PW": 12,
+      "MG5 48": 13, "Vokey 52": 14, "MG5 52": 14, "MG5 58": 15
     };
 
     const CLUB_IMAGES = {
@@ -715,49 +333,50 @@
       viewMode: "3D",
       activeShotIndex: -1,
       corridorWidth: 20,
+      lastOutliers: null,
+      demoMode: false,
       replayTimer: null
     };
+
+    // Escape CSV text before dropping it into innerHTML
+    function esc(val) {
+      return String(val == null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function sortClubsByLoft(clubs) {
       return clubs.slice().sort(function (a, b) {
         const orderA = CLUB_LOFT_ORDER[a.club] || 99;
         const orderB = CLUB_LOFT_ORDER[b.club] || 99;
-        if (orderA !== orderB) return orderA - orderB;
-        return a.club.localeCompare(b.club);
+        return orderA !== orderB ? orderA - orderB : a.club.localeCompare(b.club);
       });
     }
 
     function getVisibleClubs() {
       if (state.activeClub === "ALL") return state.clubs;
-      const primary = state.clubs.filter(function (c) { return c.club === state.activeClub; });
+      const primary = state.clubs.filter(c => c.club === state.activeClub);
       if (state.compareClub !== "NONE" && state.compareClub !== state.activeClub) {
-        const comp = state.clubs.filter(function (c) { return c.club === state.compareClub; });
-        return primary.concat(comp);
+        return primary.concat(state.clubs.filter(c => c.club === state.compareClub));
       }
       return primary;
     }
 
     function getVisibleShots() {
       const list = [];
-      const clubs = getVisibleClubs();
-      clubs.forEach(function (c, idx) {
+      getVisibleClubs().forEach(function (c, idx) {
         const isCompare = state.compareClub !== "NONE" && c.club === state.compareClub && state.activeClub !== "ALL";
         const color = isCompare ? "#38bdf8" : CLUB_COLORS[idx % CLUB_COLORS.length];
         c.points.forEach(function (p) {
-          list.push({
+          list.push(Object.assign({}, p, {
             club: c.club,
             color: color,
             avg_carry: c.avg_carry,
-            std_offline: c.std_offline,
-            carry_yds: p.carry_yds,
-            total_yds: p.total_yds,
-            offline_yds: p.offline_yds,
-            ball_speed_mph: p.ball_speed_mph,
-            club_speed_mph: p.club_speed_mph,
-            launch_deg: p.launch_deg,
-            spin_rpm: p.spin_rpm,
-            date: p.date || ""
-          });
+            std_offline: c.std_offline
+          }));
         });
       });
       return list;
@@ -776,8 +395,7 @@
     }
 
     function toggleDrawer() {
-      const d = document.getElementById("tableDrawer");
-      const open = d.classList.toggle("open");
+      const open = document.getElementById("tableDrawer").classList.toggle("open");
       document.getElementById("btnTable").classList.toggle("active", open);
       if (open) {
         document.getElementById("summaryDrawer").classList.remove("open");
@@ -786,8 +404,7 @@
     }
 
     function toggleSummary() {
-      const d = document.getElementById("summaryDrawer");
-      const open = d.classList.toggle("open");
+      const open = document.getElementById("summaryDrawer").classList.toggle("open");
       document.getElementById("btnSummary").classList.toggle("active", open);
       if (open) {
         document.getElementById("tableDrawer").classList.remove("open");
@@ -826,30 +443,24 @@
     }
 
     function toggleReplay() {
-      if (state.replayTimer) {
-        stopReplay();
-        return;
-      }
-      const shots = getVisibleShots();
-      if (!shots.length) return;
+      if (state.replayTimer) return stopReplay();
+      if (!getVisibleShots().length) return;
       document.getElementById("btnPlay").classList.add("active");
       document.getElementById("playTitle").innerHTML = "Pause Replay <span class=\"kbd\">P</span>";
       document.getElementById("playSub").textContent = "Cycling flights...";
       stepShot(1);
-      state.replayTimer = setInterval(function () { stepShot(1); }, 1400);
+      state.replayTimer = setInterval(() => stepShot(1), 1400);
     }
 
     function hingeCamera(val) {
-      const x = parseFloat(val);
       Plotly.relayout("rangeChart", {
-        "scene.camera.eye": { x: x, y: -2.0, z: 0.04 },
+        "scene.camera.eye": { x: parseFloat(val), y: -2.0, z: 0.04 },
         "scene.camera.center": { x: 0.0, y: 0.25, z: 0.03 }
       });
     }
 
     function resetHinge() {
-      const slider = document.getElementById("camHinge");
-      slider.value = 0;
+      document.getElementById("camHinge").value = 0;
       hingeCamera(0);
     }
 
@@ -859,8 +470,7 @@
       state.activeClub = club;
       document.getElementById("clubSelect").value = club;
       updateClubImg();
-      const shots = getVisibleShots();
-      const idx = shots.findIndex(function (s) { return s.carry_yds === carry && s.offline_yds === offline; });
+      const idx = getVisibleShots().findIndex(s => s.carry_yds === carry && s.offline_yds === offline);
       state.activeShotIndex = idx >= 0 ? idx : 0;
       setViewMode("3D");
       updateCards();
@@ -868,107 +478,101 @@
     }
 
     function updateYardRec() {
-      const val = parseFloat(document.getElementById("targetYardInput").value);
+      const target = parseFloat(document.getElementById("targetYardInput").value);
       const out = document.getElementById("yardRecText");
-      if (!val || !state.clubs.length) {
+      // Only recommend clubs with enough shots to trust the average
+      const reliable = state.clubs.filter(c => c.shots >= MIN_SAMPLE);
+      if (!target || !reliable.length) {
         out.textContent = "yd";
         return;
       }
-      const best = state.clubs.reduce(function (a, b) {
-        return Math.abs(b.avg_carry - val) < Math.abs(a.avg_carry - val) ? b : a;
-      });
+      const best = reliable.reduce((a, b) => Math.abs(b.avg_carry - target) < Math.abs(a.avg_carry - target) ? b : a);
       out.textContent = best.club + " (" + best.avg_carry + "y)";
     }
 
+    // Grab session dates + per-club trend using the current IQR filter setting
     async function fetchSessionMeta() {
-      const res = await fetch("/api/telemetry?session=ALL&filter_outliers=false");
-      const allData = await res.json();
+      const outliers = document.getElementById("outlierToggle").checked;
+      const allData = await (await fetch("/api/telemetry?session=ALL&filter_outliers=" + outliers)).json();
       state.sessions = allData.sessions || [];
+      state.demoMode = !!allData.demo_mode;
       const trend = [];
-      const clubHistory = {};
+      const history = {};
 
-      for (let i = 0; i < state.sessions.length; i++) {
-        const sid = state.sessions[i];
-        const sRes = await fetch("/api/telemetry?session=" + encodeURIComponent(sid) + "&filter_outliers=false");
-        const sData = await sRes.json();
+      for (const sid of state.sessions) {
+        const sData = await (await fetch("/api/telemetry?session=" + encodeURIComponent(sid) + "&filter_outliers=" + outliers)).json();
         let dateLabel = "";
-        let totalOfflineAbs = 0;
+        let sumPct = 0;
         let count = 0;
 
         sData.clubs.forEach(function (c) {
           c.points.forEach(function (p) {
             if (!dateLabel && p.date) dateLabel = p.date;
-            totalOfflineAbs += Math.abs(p.offline_yds);
-            count++;
+            if (p.carry_yds > 0) {
+              sumPct += (Math.abs(p.offline_yds) / p.carry_yds) * 100;
+              count++;
+            }
           });
-
-          if (c.shots >= 2) {
-            if (!clubHistory[c.club]) clubHistory[c.club] = [];
-            clubHistory[c.club].push({
-              sid: sid,
+          if (c.shots >= 2 && c.avg_carry > 0) {
+            if (!history[c.club]) history[c.club] = [];
+            history[c.club].push({
               date: dateLabel || sid,
               std_offline: c.std_offline,
+              offline_pct: +((c.std_offline / c.avg_carry) * 100).toFixed(1),
               avg_carry: c.avg_carry,
               shots: c.shots
             });
           }
         });
 
-        state.sessionLabels[sid] = dateLabel ? (sid + " (" + dateLabel + ")") : sid;
-        trend.push({
-          id: sid,
-          date: dateLabel || sid,
-          avgAbsMiss: count ? +(totalOfflineAbs / count).toFixed(1) : 0,
-          shots: count
-        });
+        state.sessionLabels[sid] = dateLabel ? sid + " (" + dateLabel + ")" : sid;
+        trend.push({ date: dateLabel || sid, avgPct: count ? +(sumPct / count).toFixed(1) : 0 });
       }
 
       state.sessionTrend = trend;
-      state.clubProgress = clubHistory;
+      state.clubProgress = history;
     }
 
     async function loadData(isInitial) {
       stopReplay();
-      if (isInitial) {
+      const outliers = document.getElementById("outlierToggle").checked;
+
+      if (isInitial || state.lastOutliers !== outliers) {
+        state.lastOutliers = outliers;
         await fetchSessionMeta();
-        state.activeSession = state.sessions.length ? state.sessions[state.sessions.length - 1] : "ALL";
+        if (isInitial) {
+          // Open on the most recent session (last in chronological order)
+          state.activeSession = state.sessions.length ? state.sessions[state.sessions.length - 1] : "ALL";
+        }
       }
+
+      document.getElementById("uploadWrap").style.display = state.demoMode ? "none" : "inline-flex";
 
       const sel = document.getElementById("sessionSelect");
       const sessionVal = isInitial ? state.activeSession : (sel.value || "ALL");
       state.activeSession = sessionVal;
-      const outliers = document.getElementById("outlierToggle").checked;
 
-      const res = await fetch("/api/telemetry?session=" + encodeURIComponent(sessionVal) + "&filter_outliers=" + outliers);
-      const data = await res.json();
-
+      const data = await (await fetch("/api/telemetry?session=" + encodeURIComponent(sessionVal) + "&filter_outliers=" + outliers)).json();
       state.clubs = sortClubsByLoft(data.clubs);
       state.activeShotIndex = -1;
       document.getElementById("shotTotalLabel").textContent = data.total_shots + " Shots";
 
       sel.innerHTML = "<option value=\"ALL\">All Sessions (" + state.sessions.length + ")</option>"
-        + state.sessions.map(function (s) {
-          const lbl = state.sessionLabels[s] || s;
-          return "<option value=\"" + s + "\">" + lbl + "</option>";
-        }).join("");
+        + state.sessions.map(s => "<option value=\"" + esc(s) + "\">" + esc(state.sessionLabels[s] || s) + "</option>").join("");
       sel.value = sessionVal;
 
       const clubSel = document.getElementById("clubSelect");
       const curC = state.activeClub;
-      clubSel.innerHTML = "<option value=\"ALL\">All Clubs</option>" + state.clubs.map(function (c) {
-        return "<option value=\"" + c.club + "\">" + c.club + "</option>";
-      }).join("");
-      clubSel.value = state.clubs.some(function (c) { return c.club === curC; })
-        ? curC
-        : (state.clubs.length ? state.clubs[0].club : "ALL");
+      clubSel.innerHTML = "<option value=\"ALL\">All Clubs</option>"
+        + state.clubs.map(c => "<option value=\"" + esc(c.club) + "\">" + esc(c.club) + "</option>").join("");
+      clubSel.value = state.clubs.some(c => c.club === curC) ? curC : (state.clubs.length ? state.clubs[0].club : "ALL");
       state.activeClub = clubSel.value;
 
       const cmpSel = document.getElementById("compareSelect");
       const curCmp = state.compareClub;
-      cmpSel.innerHTML = "<option value=\"NONE\">vs. None</option>" + state.clubs.map(function (c) {
-        return "<option value=\"" + c.club + "\">vs. " + c.club + "</option>";
-      }).join("");
-      cmpSel.value = state.clubs.some(function (c) { return c.club === curCmp; }) ? curCmp : "NONE";
+      cmpSel.innerHTML = "<option value=\"NONE\">vs. None</option>"
+        + state.clubs.map(c => "<option value=\"" + esc(c.club) + "\">vs. " + esc(c.club) + "</option>").join("");
+      cmpSel.value = state.clubs.some(c => c.club === curCmp) ? curCmp : "NONE";
       state.compareClub = cmpSel.value;
 
       updateClubImg();
@@ -982,12 +586,8 @@
     function updateClubImg() {
       const img = document.getElementById("clubImg");
       const src = CLUB_IMAGES[state.activeClub];
-      if (src) {
-        img.src = src;
-        img.style.display = "block";
-      } else {
-        img.style.display = "none";
-      }
+      img.style.display = src ? "block" : "none";
+      if (src) img.src = src;
     }
 
     function updateCards() {
@@ -996,7 +596,6 @@
 
       if (state.activeShotIndex >= 0 && shots[state.activeShotIndex]) {
         const s = shots[state.activeShotIndex];
-        const roll = (s.total_yds - s.carry_yds).toFixed(1);
         const dir = s.offline_yds < 0 ? "L" : (s.offline_yds > 0 ? "R" : "CTR");
         document.getElementById("mCarry").textContent = s.carry_yds;
         document.getElementById("mCarrySub").textContent = s.club + " \u2022 Avg " + s.avg_carry;
@@ -1004,23 +603,22 @@
         document.getElementById("mSpinSub").textContent = "Launch: " + s.launch_deg + "\u00b0";
         document.getElementById("mTotal").textContent = s.total_yds;
         document.getElementById("mTotalSub").textContent = "Offline: " + Math.abs(s.offline_yds).toFixed(1) + "y " + dir;
-        document.getElementById("mRoll").textContent = roll;
+        document.getElementById("mRoll").textContent = (s.total_yds - s.carry_yds).toFixed(1);
         document.getElementById("mRollSub").textContent = "Shot #" + (state.activeShotIndex + 1);
         document.getElementById("mBall").textContent = s.ball_speed_mph;
         document.getElementById("mBallSub").textContent = "Club: " + s.club_speed_mph + " mph";
         document.getElementById("shotIdxLabel").textContent = state.activeShotIndex + 1;
         document.getElementById("shotCountLabel").textContent = "of " + shots.length;
       } else {
-        const c = state.activeClub === "ALL" ? state.clubs[0] : state.clubs.find(function (x) { return x.club === state.activeClub; });
+        const c = state.activeClub === "ALL" ? state.clubs[0] : state.clubs.find(x => x.club === state.activeClub);
         if (!c) return;
-        const roll = (c.avg_total - c.avg_carry).toFixed(1);
         document.getElementById("mCarry").textContent = c.avg_carry;
         document.getElementById("mCarrySub").textContent = c.club + " avg";
         document.getElementById("mSpin").textContent = c.avg_spin;
         document.getElementById("mSpinSub").textContent = "Launch: " + c.avg_launch + "\u00b0";
         document.getElementById("mTotal").textContent = c.avg_total;
         document.getElementById("mTotalSub").textContent = "Offline \u03c3: \u00b1" + c.std_offline + "y";
-        document.getElementById("mRoll").textContent = roll;
+        document.getElementById("mRoll").textContent = (c.avg_total - c.avg_carry).toFixed(1);
         document.getElementById("mRollSub").textContent = c.shots + " shots avg";
         document.getElementById("mBall").textContent = c.avg_ball_speed;
         document.getElementById("mBallSub").textContent = "Club: " + c.avg_club_speed + " mph";
@@ -1032,9 +630,8 @@
     function renderStage() {
       const shots = getVisibleShots();
       if (!shots.length) return;
-      const maxCarry = Math.max(250, Math.ceil((Math.max.apply(null, shots.map(function (s) { return s.carry_yds; })) + 30) / 50) * 50);
-      const minCarry = Math.max(0, Math.floor((Math.min.apply(null, shots.map(function (s) { return s.carry_yds; })) - 25) / 25) * 25);
-
+      const maxCarry = Math.max(250, Math.ceil((Math.max(...shots.map(s => s.carry_yds)) + 30) / 50) * 50);
+      const minCarry = Math.max(0, Math.floor((Math.min(...shots.map(s => s.carry_yds)) - 25) / 25) * 25);
       if (state.viewMode === "3D") render3D(shots, maxCarry);
       else render2D(minCarry, maxCarry);
     }
@@ -1043,252 +640,127 @@
       const traces = [];
       const curX = parseFloat(document.getElementById("camHinge")?.value || "0");
 
-      const turfX = [-75, 75];
-      const turfY = [];
-      const turfZ = [];
-      const turfC = [];
+      const turfY = [], turfZ = [], turfC = [];
       for (let y = 0; y <= maxCarry; y += 25) {
         turfY.push(y);
         turfZ.push([0, 0]);
         turfC.push([(y / 25) % 2, (y / 25) % 2]);
       }
-      traces.push({
-        type: "surface",
-        x: turfX,
-        y: turfY,
-        z: turfZ,
-        surfacecolor: turfC,
-        showscale: false,
-        colorscale: [[0, "#0f2e19"], [1, "#184627"]],
-        opacity: 0.98,
-        hoverinfo: "skip"
-      });
+      traces.push({ type: "surface", x: [-75, 75], y: turfY, z: turfZ, surfacecolor: turfC, showscale: false, colorscale: [[0, "#0f2e19"], [1, "#184627"]], opacity: 0.98, hoverinfo: "skip" });
 
       if (state.corridorWidth > 0) {
-        [-state.corridorWidth, state.corridorWidth].forEach(function (xEdge) {
-          traces.push({
-            type: "scatter3d",
-            mode: "lines",
-            x: [xEdge, xEdge],
-            y: [2, maxCarry],
-            z: [0.14, 0.14],
-            line: { color: "rgba(34, 197, 94, 0.55)", width: 2.5, dash: "dash" },
-            showlegend: false,
-            hoverinfo: "skip"
-          });
+        [-state.corridorWidth, state.corridorWidth].forEach(xEdge => {
+          traces.push({ type: "scatter3d", mode: "lines", x: [xEdge, xEdge], y: [2, maxCarry], z: [0.14, 0.14], line: { color: "rgba(34, 197, 94, 0.55)", width: 2.5, dash: "dash" }, showlegend: false, hoverinfo: "skip" });
         });
       }
 
-      traces.push({
-        type: "mesh3d",
-        x: [-4, 4, 4, -4],
-        y: [-1, -1, 6, 6],
-        z: [0.06, 0.06, 0.06, 0.06],
-        i: [0, 0],
-        j: [1, 2],
-        k: [2, 3],
-        color: "#226b36",
-        opacity: 1,
-        hoverinfo: "skip"
-      });
+      traces.push({ type: "mesh3d", x: [-4, 4, 4, -4], y: [-1, -1, 6, 6], z: [0.06, 0.06, 0.06, 0.06], i: [0, 0], j: [1, 2], k: [2, 3], color: "#226b36", opacity: 1, hoverinfo: "skip" });
+      traces.push({ type: "scatter3d", mode: "markers", x: [0], y: [2], z: [0.35], marker: { color: "#fff", size: 6 }, showlegend: false, hoverinfo: "skip" });
+      traces.push({ type: "scatter3d", mode: "lines", x: [0, 0], y: [2, maxCarry], z: [0.1, 0.1], line: { color: "rgba(255,255,255,0.4)", width: 2 }, showlegend: false, hoverinfo: "skip" });
 
-      traces.push({
-        type: "scatter3d",
-        mode: "markers",
-        x: [0],
-        y: [2],
-        z: [0.35],
-        marker: { color: "#ffffff", size: 6 },
-        showlegend: false,
-        hoverinfo: "skip"
-      });
-
-      traces.push({
-        type: "scatter3d",
-        mode: "lines",
-        x: [0, 0],
-        y: [2, maxCarry],
-        z: [0.1, 0.1],
-        line: { color: "rgba(255,255,255,0.4)", width: 2 },
-        showlegend: false,
-        hoverinfo: "skip"
-      });
-
-      const targetDistances = [50, 75, 100, 125, 150, 175, 200, 225, 250, 300].filter(function (d) { return d <= maxCarry; });
-      const labelX = [];
-      const labelY = [];
-      const labelZ = [];
-      const labelTxt = [];
-
-      targetDistances.forEach(function (dist) {
+      const labelX = [], labelY = [], labelZ = [], labelTxt = [];
+      [50, 75, 100, 125, 150, 175, 200, 225, 250, 300].filter(d => d <= maxCarry).forEach(dist => {
         const radius = dist <= 100 ? 6.5 : 8.5;
         const alpha = dist <= 100 ? 0.95 : (dist <= 200 ? 0.65 : 0.38);
-        const ringX = [];
-        const ringY = [];
-        const ringZ = [];
+        const rx = [], ry = [], rz = [];
         for (let a = 0; a <= 360; a += 15) {
           const rad = (a * Math.PI) / 180;
-          ringX.push(Math.cos(rad) * radius);
-          ringY.push(dist + Math.sin(rad) * radius);
-          ringZ.push(0.18);
+          rx.push(Math.cos(rad) * radius);
+          ry.push(dist + Math.sin(rad) * radius);
+          rz.push(0.18);
         }
-        traces.push({
-          type: "scatter3d",
-          mode: "lines",
-          x: ringX,
-          y: ringY,
-          z: ringZ,
-          line: { color: "rgba(255,255,255," + alpha + ")", width: dist <= 100 ? 4 : 2.8 },
-          showlegend: false,
-          hoverinfo: "skip"
-        });
-        labelX.push(0);
-        labelY.push(dist);
-        labelZ.push(dist <= 100 ? 2.2 : 2.6);
-        labelTxt.push("<b>" + dist + "</b>");
+        traces.push({ type: "scatter3d", mode: "lines", x: rx, y: ry, z: rz, line: { color: "rgba(255,255,255," + alpha + ")", width: dist <= 100 ? 4 : 2.8 }, showlegend: false, hoverinfo: "skip" });
+        labelX.push(0); labelY.push(dist); labelZ.push(dist <= 100 ? 2.2 : 2.6); labelTxt.push("<b>" + dist + "</b>");
       });
+      traces.push({ type: "scatter3d", mode: "text", x: labelX, y: labelY, z: labelZ, text: labelTxt, textfont: { family: "Barlow Condensed, sans-serif", size: 18, color: "#fff" }, showlegend: false, hoverinfo: "skip" });
 
-      traces.push({
-        type: "scatter3d",
-        mode: "text",
-        x: labelX,
-        y: labelY,
-        z: labelZ,
-        text: labelTxt,
-        textfont: { family: "Barlow Condensed, sans-serif", size: 18, color: "#ffffff" },
-        showlegend: false,
-        hoverinfo: "skip"
-      });
-
-      shots.forEach(function (s, idx) {
-        const isSelected = state.activeShotIndex === idx;
-        const isDimmed = state.activeShotIndex >= 0 && !isSelected;
-        const launchRad = (Math.max(5, Math.min(45, s.launch_deg || 15)) * Math.PI) / 180;
-        const apex = Math.max(8, Math.min(48, (s.carry_yds * Math.tan(launchRad)) / 4));
-        const xs = [];
-        const ys = [];
-        const zs = [];
+      shots.forEach((s, idx) => {
+        const isSel = state.activeShotIndex === idx;
+        const isDim = state.activeShotIndex >= 0 && !isSel;
+        const rad = (Math.max(5, Math.min(45, s.launch_deg || 15)) * Math.PI) / 180;
+        const apex = Math.max(8, Math.min(48, (s.carry_yds * Math.tan(rad)) / 4));
+        const xs = [], ys = [], zs = [];
         for (let i = 0; i <= 22; i++) {
           const t = i / 22;
           xs.push(s.offline_yds * t);
           ys.push(2 + (s.carry_yds - 2) * t);
           zs.push(0.2 + 4 * apex * t * (1 - t));
         }
-
         traces.push({
-          type: "scatter3d",
-          mode: "lines",
-          x: xs,
-          y: ys,
-          z: zs,
-          line: {
-            color: isSelected ? "#e879f9" : s.color,
-            width: isSelected ? 7 : 2.6
-          },
-          opacity: isDimmed ? 0.12 : (isSelected ? 1 : 0.8),
-          showlegend: false,
-          hovertemplate: "<b>" + s.club + "</b><br>Carry: " + s.carry_yds + " yds<br>Offline: " + s.offline_yds + " yds<br>Spin: " + s.spin_rpm + " rpm<extra></extra>"
+          type: "scatter3d", mode: "lines", x: xs, y: ys, z: zs,
+          line: { color: isSel ? "#e879f9" : s.color, width: isSel ? 7 : 2.6 },
+          opacity: isDim ? 0.12 : (isSel ? 1 : 0.8), showlegend: false,
+          hovertemplate: "<b>" + esc(s.club) + "</b><br>Carry: " + s.carry_yds + " yds<br>Offline: " + s.offline_yds + " yds<br>Spin: " + s.spin_rpm + " rpm<extra></extra>"
         });
-
-        traces.push({
-          type: "scatter3d",
-          mode: "markers",
-          x: [s.offline_yds],
-          y: [s.carry_yds],
-          z: [0.35],
-          marker: { color: isSelected ? "#ffffff" : s.color, size: isSelected ? 6.5 : 3.5, opacity: isDimmed ? 0.15 : 1 },
-          showlegend: false,
-          hoverinfo: "skip"
-        });
+        traces.push({ type: "scatter3d", mode: "markers", x: [s.offline_yds], y: [s.carry_yds], z: [0.35], marker: { color: isSel ? "#fff" : s.color, size: isSel ? 6.5 : 3.5, opacity: isDim ? 0.15 : 1 }, showlegend: false, hoverinfo: "skip" });
       });
 
       Plotly.newPlot("rangeChart", traces, {
-        paper_bgcolor: "#000000",
-        font: { color: "#d0dfd4" },
-        margin: { t: 0, r: 0, b: 0, l: 0 },
+        paper_bgcolor: "#000", font: { color: "#d0dfd4" }, margin: { t: 0, r: 0, b: 0, l: 0 },
         scene: {
-          dragmode: false,
-          bgcolor: "#000000",
-          aspectmode: "manual",
-          aspectratio: { x: 1.5, y: 2.2, z: 0.65 },
+          dragmode: false, bgcolor: "#000", aspectmode: "manual", aspectratio: { x: 1.5, y: 2.2, z: 0.65 },
           xaxis: { title: "", range: [-75, 75], showgrid: false, zeroline: false, showticklabels: false, showbackground: false },
           yaxis: { title: "", range: [-4, maxCarry], showgrid: false, zeroline: false, showticklabels: false, showbackground: false },
           zaxis: { title: "", range: [0, 55], showgrid: false, zeroline: false, showticklabels: false, showbackground: false },
-          camera: {
-            eye: { x: curX, y: -2.0, z: 0.04 },
-            center: { x: 0.0, y: 0.25, z: 0.03 }
-          }
+          camera: { eye: { x: curX, y: -2.0, z: 0.04 }, center: { x: 0.0, y: 0.25, z: 0.03 } }
         }
       }, { responsive: true, scrollZoom: false, displayModeBar: false });
     }
 
     function render2D(minCarry, maxCarry) {
-      const visible = getVisibleClubs();
       const traces = [];
-      visible.forEach(function (c, idx) {
+      getVisibleClubs().forEach((c, idx) => {
         const isCompare = state.compareClub !== "NONE" && c.club === state.compareClub && state.activeClub !== "ALL";
         const color = isCompare ? "#38bdf8" : CLUB_COLORS[idx % CLUB_COLORS.length];
         traces.push({
-          x: c.points.map(function (p) { return p.offline_yds; }),
-          y: c.points.map(function (p) { return p.carry_yds; }),
-          mode: "markers",
-          type: "scatter",
-          name: c.club,
-          marker: { color: color, size: 9, opacity: 0.92, line: { color: "#000000", width: 1 } },
-          hovertemplate: "<b>" + c.club + "</b><br>Carry: %{y} yds<br>Offline: %{x} yds<extra></extra>"
+          x: c.points.map(p => p.offline_yds), y: c.points.map(p => p.carry_yds),
+          mode: "markers", type: "scatter", name: c.club,
+          marker: { color: color, size: 9, opacity: 0.92, line: { color: "#000", width: 1 } },
+          hovertemplate: "<b>" + esc(c.club) + "</b><br>Carry: %{y} yds<br>Offline: %{x} yds<extra></extra>"
         });
         if (c.ellipse_x.length) {
-          traces.push({
-            x: c.ellipse_x,
-            y: c.ellipse_y,
-            mode: "lines",
-            type: "scatter",
-            line: { color: color, width: 2.2 },
-            fill: "toself",
-            fillcolor: color + "22",
-            showlegend: false,
-            hoverinfo: "skip"
-          });
+          traces.push({ x: c.ellipse_x, y: c.ellipse_y, mode: "lines", type: "scatter", line: { color: color, width: 2.2 }, fill: "toself", fillcolor: color + "22", showlegend: false, hoverinfo: "skip" });
         }
       });
 
-      const shapes = [];
-      const annotations = [];
+      const shapes = [], annotations = [];
       for (let y = minCarry; y < maxCarry; y += 25) {
         shapes.push({ type: "rect", xref: "paper", x0: 0, x1: 1, yref: "y", y0: y, y1: y + 25, fillcolor: (y / 25) % 2 === 0 ? "#133a20" : "#1a4c2b", line: { width: 0 }, layer: "below" });
         shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y", y0: y, y1: y, line: { color: "rgba(255,255,255,0.22)", width: 1, dash: "dot" }, layer: "below" });
         annotations.push({ xref: "paper", x: 0.985, yref: "y", y: y, text: "<b>" + y + "y</b>", showarrow: false, font: { family: "Barlow Condensed, sans-serif", size: 13, color: "#fff" }, bgcolor: "rgba(0,0,0,0.45)", borderpad: 2, xanchor: "right", yanchor: "middle" });
       }
       if (state.corridorWidth > 0) {
-        [-state.corridorWidth, state.corridorWidth].forEach(function (xEdge) {
+        [-state.corridorWidth, state.corridorWidth].forEach(xEdge => {
           shapes.push({ type: "line", xref: "x", x0: xEdge, x1: xEdge, yref: "paper", y0: 0, y1: 1, line: { color: "rgba(34, 197, 94, 0.7)", width: 2, dash: "dash" }, layer: "below" });
         });
       }
       shapes.push({ type: "line", xref: "x", x0: 0, x1: 0, yref: "paper", y0: 0, y1: 1, line: { color: "rgba(255,255,255,0.5)", width: 1.5, dash: "dash" }, layer: "below" });
 
       Plotly.newPlot("rangeChart", traces, {
-        paper_bgcolor: "#000000",
-        plot_bgcolor: "#133a20",
-        font: { color: "#d0dfd4" },
-        margin: { t: 24, r: 24, b: 48, l: 190 },
-        shapes: shapes,
-        annotations: annotations,
+        paper_bgcolor: "#000", plot_bgcolor: "#133a20", font: { color: "#d0dfd4" },
+        margin: { t: 24, r: 24, b: 48, l: 190 }, shapes: shapes, annotations: annotations,
         xaxis: { title: "Offline Dispersion (yds) — Left (−) / Right (+)", gridcolor: "rgba(255,255,255,0.06)", zeroline: false },
         yaxis: { title: "Carry Distance (yds)", range: [minCarry, maxCarry], dtick: 25, gridcolor: "rgba(255,255,255,0.08)" },
         legend: { orientation: "h", y: 1.06 }
       }, { responsive: true });
     }
 
+    // Calculate Gap to Next AFTER sorting by loft so the table matches row order
     function renderTable() {
-      document.getElementById("gappingBody").innerHTML = state.clubs.map(function (c) {
-        const cls = state.activeClub === c.club ? " class=\"active-row\"" : "";
-        return "<tr" + cls + ">"
-          + "<td><b>" + c.club + "</b></td>"
+      document.getElementById("gappingBody").innerHTML = state.clubs.map((c, idx) => {
+        const next = state.clubs[idx + 1];
+        const gap = next ? (c.avg_carry - next.avg_carry).toFixed(1) + " yds" : "—";
+        const lowSample = c.shots < MIN_SAMPLE;
+        const pct = c.avg_carry > 0 ? ((c.std_offline / c.avg_carry) * 100).toFixed(1) + "%" : "—";
+        const cls = (state.activeClub === c.club ? "active-row " : "") + (lowSample ? "low-sample" : "");
+
+        return "<tr class=\"" + cls.trim() + "\">"
+          + "<td><b>" + esc(c.club) + "</b>" + (lowSample ? " <small style='color:var(--muted);'>(&lt;" + MIN_SAMPLE + " shots)</small>" : "") + "</td>"
           + "<td>" + c.shots + "</td>"
           + "<td>" + c.avg_carry + " yds</td>"
-          + "<td>" + (c.gap_to_next !== null ? c.gap_to_next + " yds" : "—") + "</td>"
+          + "<td>" + gap + "</td>"
           + "<td>&plusmn;" + c.std_carry + " yds</td>"
-          + "<td>&plusmn;" + c.std_offline + " yds</td>"
+          + "<td>&plusmn;" + c.std_offline + " yds (" + pct + ")</td>"
           + "<td>" + c.avg_ball_speed + " mph</td>"
           + "<td>" + c.avg_club_speed + " mph</td>"
           + "<td>" + c.avg_spin + " rpm</td>"
@@ -1296,179 +768,153 @@
       }).join("");
     }
 
-    function renderTrendSVG() {
-      if (state.sessionTrend.length < 2) return "";
-      const vals = state.sessionTrend.map(function (t) { return t.avgAbsMiss; });
-      const maxV = Math.max.apply(null, vals) || 1;
-      const minV = Math.min.apply(null, vals);
-      const w = 320;
-      const h = 58;
-      const pts = vals.map(function (v, i) {
-        const x = (i / (vals.length - 1)) * (w - 20) + 10;
-        const y = h - 10 - ((v - minV) / Math.max(1, maxV - minV)) * (h - 20);
-        return x.toFixed(1) + "," + y.toFixed(1);
-      }).join(" ");
-      return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:6px;'>"
-        + "<polyline fill='none' stroke='#22c55e' stroke-width='2.5' points='" + pts + "' />"
-        + "</svg>";
+    // Small inline SVG sparkline with dots and yard labels for every session
+    function miniChartSVG(entries) {
+      const vals = entries.map(e => e.std_offline);
+      const maxV = Math.max(...vals) || 1;
+      const minV = Math.min(...vals);
+      const w = 180, h = 42;
+      const pts = entries.map((e, i) => {
+        const x = (i / Math.max(1, entries.length - 1)) * (w - 28) + 14;
+        const y = h - 15 - ((e.std_offline - minV) / Math.max(0.5, maxV - minV)) * (h - 24);
+        return { x: x.toFixed(1), y: y.toFixed(1), v: e.std_offline, d: e.date };
+      });
+      const poly = pts.map(p => p.x + "," + p.y).join(" ");
+      const dots = pts.map(p =>
+        "<circle cx='" + p.x + "' cy='" + p.y + "' r='3' fill='#4ade80'><title>" + esc(p.d) + ": ±" + p.v + "y</title></circle>"
+        + "<text x='" + p.x + "' y='" + (h - 2) + "' fill='#9aa89e' font-size='8' text-anchor='middle'>" + p.v + "y</text>"
+      ).join("");
+      return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:4px;'><polyline fill='none' stroke='#22c55e' stroke-width='2' points='" + poly + "' />" + dots + "</svg>";
     }
 
     function renderClubProgressHTML() {
       const history = state.clubProgress || {};
-      const clubs = Object.keys(history).filter(function (name) {
-        return history[name].length >= 2;
-      });
+      const clubs = Object.keys(history).filter(name => history[name].length >= 2);
+      if (!clubs.length) return "<div class='m-sub' style='margin-top:6px;'>Hit the same club in 2+ sessions to see per-club trends.</div>";
+      clubs.sort((a, b) => (CLUB_LOFT_ORDER[a] || 99) - (CLUB_LOFT_ORDER[b] || 99));
 
-      if (!clubs.length) {
-        return "<div class='m-sub' style='margin-top:6px;'>Hit the same club in 2+ sessions to unlock per-club progress deltas.</div>";
-      }
-
-      clubs.sort(function (a, b) {
-        return (CLUB_LOFT_ORDER[a] || 99) - (CLUB_LOFT_ORDER[b] || 99);
-      });
-
-      return clubs.map(function (name) {
+      return clubs.map(name => {
         const entries = history[name];
-        const first = entries[0];
-        const last = entries[entries.length - 1];
+        const first = entries[0], last = entries[entries.length - 1];
         const delta = +(last.std_offline - first.std_offline).toFixed(1);
-        const improved = delta < 0;
-        const deltaColor = improved ? "#4ade80" : (delta > 0 ? "#fb923c" : "#9aa89e");
-        const arrow = improved ? "down" : (delta > 0 ? "up" : "flat");
-        const carryDiff = +(last.avg_carry - first.avg_carry).toFixed(1);
-        const carryTxt = (carryDiff >= 0 ? "+" : "") + carryDiff + "y carry";
-
-        return "<div style='display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13px;'>"
-          + "<div><b>" + name + "</b> <span style='color:var(--muted); font-size:11px;'>(" + first.date + " &rarr; " + last.date + ")</span></div>"
-          + "<div style='text-align:right;'>"
-          + "<span style='color:" + deltaColor + "; font-weight:700;'>"
-          + (delta === 0 ? "Even" : ("dispersion " + arrow + " " + Math.abs(delta) + " yds"))
-          + "</span>"
-          + " <span style='color:var(--muted); font-size:11px;'>(" + carryTxt + ")</span>"
+        const color = delta < 0 ? "#4ade80" : (delta > 0 ? "#fb923c" : "#9aa89e");
+        return "<div style='display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13px;'>"
+          + "<div><b>" + esc(name) + "</b> <span style='color:var(--muted); font-size:11px;'>(" + esc(first.date) + " &rarr; " + esc(last.date) + ")</span>"
+          + miniChartSVG(entries) + "</div>"
+          + "<div style='text-align:right; white-space:nowrap;'>"
+          + "<span style='color:" + color + "; font-weight:700;'>" + (delta === 0 ? "Even" : ("&sigma; " + (delta < 0 ? "down " : "up ") + Math.abs(delta) + " yds")) + "</span>"
+          + "<div style='color:var(--muted); font-size:11px;'>&plusmn;" + last.std_offline + "y (" + last.offline_pct + "% of carry)</div>"
           + "</div></div>";
       }).join("");
+    }
+
+    function renderTrendSVG() {
+      if (state.sessionTrend.length < 2) return "";
+      const vals = state.sessionTrend.map(t => t.avgPct);
+      const maxV = Math.max(...vals) || 1, minV = Math.min(...vals);
+      const w = 320, h = 58;
+      const pts = vals.map((v, i) => {
+        const x = (i / (vals.length - 1)) * (w - 20) + 10;
+        const y = h - 10 - ((v - minV) / Math.max(0.5, maxV - minV)) * (h - 20);
+        return x.toFixed(1) + "," + y.toFixed(1);
+      }).join(" ");
+      return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:6px;'><polyline fill='none' stroke='#22c55e' stroke-width='2.5' points='" + pts + "' /></svg>";
     }
 
     function renderSummary() {
       const container = document.getElementById("summaryContent");
       const allShots = [];
-      state.clubs.forEach(function (c) {
-        c.points.forEach(function (p) {
-          allShots.push({
-            club: c.club,
-            carry_yds: p.carry_yds,
-            total_yds: p.total_yds,
-            offline_yds: p.offline_yds,
-            launch_deg: p.launch_deg,
-            spin_rpm: p.spin_rpm,
-            ball_speed_mph: p.ball_speed_mph
-          });
-        });
-      });
+      state.clubs.forEach(c => c.points.forEach(p => allShots.push(Object.assign({}, p, { club: c.club }))));
+      if (!allShots.length) { container.innerHTML = "<p style='color:var(--muted);'>No shots loaded.</p>"; return; }
 
-      if (!allShots.length) {
-        container.innerHTML = "<p style='color:var(--muted);'>No shots loaded for this session.</p>";
-        return;
-      }
-
-      const biggestMiss = allShots.reduce(function (worst, s) {
-        return Math.abs(s.offline_yds) > Math.abs(worst.offline_yds) ? s : worst;
-      }, allShots[0]);
+      const biggestMiss = allShots.reduce((w, s) => Math.abs(s.offline_yds) > Math.abs(w.offline_yds) ? s : w, allShots[0]);
       const missDir = biggestMiss.offline_yds < 0 ? "Left" : (biggestMiss.offline_yds > 0 ? "Right" : "Center");
 
-      const leftCount = allShots.filter(function (s) { return s.offline_yds < -2; }).length;
-      const rightCount = allShots.filter(function (s) { return s.offline_yds > 2; }).length;
-      const leftPct = Math.round((leftCount / allShots.length) * 100);
-      const rightPct = Math.round((rightCount / allShots.length) * 100);
+      const leftPct = Math.round((allShots.filter(s => s.offline_yds < -2).length / allShots.length) * 100);
+      const rightPct = Math.round((allShots.filter(s => s.offline_yds > 2).length / allShots.length) * 100);
 
-      const cw = state.corridorWidth || 20;
-      const hitCount = allShots.filter(function (s) { return Math.abs(s.offline_yds) <= cw; }).length;
-      const hitPct = Math.round((hitCount / allShots.length) * 100);
+      // Respect corridor Off instead of silently defaulting to 20y
+      const cw = state.corridorWidth;
+      let hitCard = "<div class='m-val' style='font-size:20px;'>Off</div><div class='m-sub'>Enable corridor to score</div>";
+      if (cw > 0) {
+        const hits = allShots.filter(s => Math.abs(s.offline_yds) <= cw).length;
+        hitCard = "<div class='m-val'>" + Math.round((hits / allShots.length) * 100) + "%</div><div class='m-sub'>" + hits + "/" + allShots.length + " inside &plusmn;" + cw + "y</div>";
+      }
 
-      const multiClubs = state.clubs.filter(function (c) { return c.shots >= 2; });
-      const pool = multiClubs.length ? multiClubs : state.clubs;
-      const tightest = pool.reduce(function (a, b) { return a.std_offline < b.std_offline ? a : b; });
-      const widest = pool.reduce(function (a, b) { return a.std_offline > b.std_offline ? a : b; });
+      // Rank clubs fairly by offline % of carry, ignoring tiny samples (< 8 shots)
+      const eligible = state.clubs.filter(c => c.shots >= MIN_SAMPLE && c.avg_carry > 0);
+      const pool = eligible.length ? eligible : state.clubs.filter(c => c.shots >= 2 && c.avg_carry > 0);
+      const pctOf = c => (c.std_offline / c.avg_carry) * 100;
+      const tightest = pool.length ? pool.reduce((a, b) => pctOf(a) < pctOf(b) ? a : b) : null;
+      const widest = pool.length ? pool.reduce((a, b) => pctOf(a) > pctOf(b) ? a : b) : null;
 
-      const focusTips = [];
+      const tips = [];
       if (Math.abs(leftPct - rightPct) >= 18) {
-        const dom = leftPct > rightPct ? "LEFT" : "RIGHT";
-        focusTips.push("Your dominant miss is <b>" + dom + " (" + Math.max(leftPct, rightPct) + "% of shots)</b>. Set an alignment stick on your start line and hit 15 controlled 75% swings aiming to neutralize your start direction.");
+        tips.push("Your dominant miss is <b>" + (leftPct > rightPct ? "LEFT" : "RIGHT") + " (" + Math.max(leftPct, rightPct) + "% of shots)</b>. Put an alignment stick on your start line and hit 15 smooth 75% swings.");
       } else {
-        focusTips.push("Your miss split is balanced (<b>" + leftPct + "% L / " + rightPct + "% R</b>). Focus on narrowing total dispersion inside &plusmn;" + cw + "y rather than chasing a one-way miss.");
+        tips.push("Misses are balanced (<b>" + leftPct + "% L / " + rightPct + "% R</b>). Focus on tightening total dispersion instead of chasing a one-way miss.");
       }
-      if (widest.std_offline >= 18) {
-        focusTips.push("<b>" + widest.club + "</b> had the widest dispersion (<b>&plusmn;" + widest.std_offline + " yds</b> offline &sigma;). Run a 9-shot dispersion ladder next session before moving on.");
+      if (widest) {
+        tips.push("<b>" + esc(widest.club) + "</b> had the widest relative spread (<b>" + pctOf(widest).toFixed(1) + "% of carry</b>, &plusmn;" + widest.std_offline + "y). Run a 9-shot dispersion ladder next session.");
       }
-      focusTips.push("<b>Confidence anchor:</b> <b>" + tightest.club + "</b> was your most accurate club at <b>&plusmn;" + tightest.std_offline + " yds</b> offline &sigma; (" + tightest.avg_carry + " yd avg carry).");
+      if (tightest) {
+        tips.push("<b>Confidence anchor:</b> <b>" + esc(tightest.club) + "</b> was your tightest club at <b>" + pctOf(tightest).toFixed(1) + "% of carry</b> (&plusmn;" + tightest.std_offline + "y).");
+      }
 
       const sid = state.activeSession === "ALL" ? "All Sessions" : (state.sessionLabels[state.activeSession] || state.activeSession);
-      const safeClub = biggestMiss.club.replace(/'/g, "\\'");
+      const safeClub = String(biggestMiss.club).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
       container.innerHTML =
         "<div style='display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:16px;'>"
-        + "<div class='m-card'><div class='m-label'>Session</div><div class='m-val' style='font-size:20px;'>" + sid + "</div><div class='m-sub'>" + allShots.length + " shots &bull; FlightScope Mevo+</div></div>"
-        + "<div class='m-card'><div class='m-label'>Fairway Hit %</div><div class='m-val'>" + hitPct + "%</div><div class='m-sub'>" + hitCount + "/" + allShots.length + " inside &plusmn;" + cw + "y</div></div>"
+        + "<div class='m-card'><div class='m-label'>Session</div><div class='m-val' style='font-size:20px;'>" + esc(sid) + "</div><div class='m-sub'>" + allShots.length + " shots &bull; FlightScope Mevo+</div></div>"
+        + "<div class='m-card'><div class='m-label'>Fairway Hit %</div>" + hitCard + "</div>"
         + "<div class='m-card'><div class='m-label'>Miss Split</div><div class='m-val'>" + leftPct + "% / " + rightPct + "%</div><div class='m-sub'>Left vs. Right (&gt;2y off)</div></div>"
-        + "<div class='m-card'><div class='m-label'>Biggest Miss</div><div class='m-val'>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + "y " + missDir[0] + "</div><div class='m-sub'>" + biggestMiss.club + " (" + biggestMiss.carry_yds + "y carry)</div></div>"
+        + "<div class='m-card'><div class='m-label'>Biggest Miss</div><div class='m-val'>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + "y " + missDir[0] + "</div><div class='m-sub'>" + esc(biggestMiss.club) + " (" + biggestMiss.carry_yds + "y)</div></div>"
         + "</div>"
-
         + "<div class='m-card' style='margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:14px;'>"
         + "<div><div class='m-label'>Biggest Miss Breakdown</div>"
-        + "<p style='margin:6px 0 0; font-size:14px; color:#e6efe8;'>"
-        + "Largest miss: <b>" + biggestMiss.club + "</b> finishing <b>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + " yds " + missDir.toLowerCase() + "</b> "
-        + "(" + biggestMiss.carry_yds + "y carry, " + biggestMiss.launch_deg + "&deg; launch, " + biggestMiss.spin_rpm + " rpm spin)."
-        + "</p></div>"
+        + "<p style='margin:6px 0 0; font-size:14px; color:#e6efe8;'>Largest miss: <b>" + esc(biggestMiss.club) + "</b> finishing <b>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + " yds " + missDir.toLowerCase() + "</b> (" + biggestMiss.carry_yds + "y carry, " + biggestMiss.launch_deg + "&deg; launch, " + biggestMiss.spin_rpm + " rpm).</p></div>"
         + "<button class='pill' onclick=\"jumpToShot('" + safeClub + "', " + biggestMiss.carry_yds + ", " + biggestMiss.offline_yds + ")\">Jump to Shot in 3D</button>"
         + "</div>"
-
-        + "<div style='display:grid; grid-template-columns: 1.4fr 1fr; gap:12px;'>"
-        + "<div class='m-card'><div class='m-label'>What to Work On Next Time</div>"
-        + "<ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>"
-        + focusTips.map(function (t) { return "<li style='margin-bottom:6px;'>" + t + "</li>"; }).join("")
-        + "</ul></div>"
-        + "<div class='m-card'><div class='m-label'>Avg Miss Trend (Sessions)</div>"
-        + "<div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>"
-        + renderTrendSVG()
-        + "</div></div>"
-
-        + "<div class='m-card' style='margin-top:12px;'>"
-        + "<div class='m-label'>Progress Per Club Over Time</div>"
-        + renderClubProgressHTML()
-        + "</div>";
+        + "<div style='display:grid; grid-template-columns:1.4fr 1fr; gap:12px;'>"
+        + "<div class='m-card'><div class='m-label'>What to Work On Next Time</div><ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>" + tips.map(t => "<li style='margin-bottom:6px;'>" + t + "</li>").join("") + "</ul></div>"
+        + "<div class='m-card'><div class='m-label'>Avg Offline % of Carry</div><div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>" + renderTrendSVG() + "</div>"
+        + "</div>"
+        + "<div class='m-card' style='margin-top:12px;'><div class='m-label'>Progress Per Club Over Time</div>" + renderClubProgressHTML() + "</div>";
     }
 
-    document.getElementById("sessionSelect").addEventListener("change", function () { loadData(false); });
-    document.getElementById("outlierToggle").addEventListener("change", function () { loadData(false); });
-    document.getElementById("corridorSelect").addEventListener("change", function (e) {
+    document.getElementById("sessionSelect").addEventListener("change", () => loadData(false));
+    document.getElementById("outlierToggle").addEventListener("change", () => loadData(false));
+    document.getElementById("corridorSelect").addEventListener("change", e => {
       state.corridorWidth = parseInt(e.target.value, 10) || 0;
       renderStage();
       if (document.getElementById("summaryDrawer").classList.contains("open")) renderSummary();
     });
-    document.getElementById("clubSelect").addEventListener("change", function (e) {
+    document.getElementById("clubSelect").addEventListener("change", e => {
       state.activeClub = e.target.value;
       state.activeShotIndex = -1;
-      updateClubImg();
-      updateCards();
-      renderTable();
-      renderStage();
+      updateClubImg(); updateCards(); renderTable(); renderStage();
     });
-    document.getElementById("compareSelect").addEventListener("change", function (e) {
+    document.getElementById("compareSelect").addEventListener("change", e => {
       state.compareClub = e.target.value;
       state.activeShotIndex = -1;
-      updateCards();
-      renderStage();
+      updateCards(); renderStage();
     });
-    document.getElementById("csvUpload").addEventListener("change", async function (e) {
+    document.getElementById("csvUpload").addEventListener("change", async e => {
       if (!e.target.files.length) return;
       const form = new FormData();
       form.append("file", e.target.files[0]);
       const res = await fetch("/api/upload", { method: "POST", body: form });
-      if (res.ok) loadData(true);
-      else alert((await res.json()).error || "Upload failed");
+      const body = await res.json();
+      if (res.ok) {
+        alert("Added " + body.added + " new shots (skipped " + body.skipped_duplicates + " duplicates).");
+        loadData(true);
+      } else {
+        alert(body.error || "Upload failed");
+      }
     });
 
-    document.addEventListener("keydown", function (e) {
+    document.addEventListener("keydown", e => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
       if (e.key === "ArrowRight") stepShot(1);
       else if (e.key === "ArrowLeft") stepShot(-1);
