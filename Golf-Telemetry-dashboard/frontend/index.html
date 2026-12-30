@@ -537,7 +537,7 @@
           <div class="nav-section-title" style="margin-top:8px;">Analytics</div>
           <button class="nav-btn" id="btnSummary" onclick="toggleSummary()">
             <strong>Session Summary <span class="kbd">S</span></strong>
-            <small>Biggest miss &amp; next drills</small>
+            <small>Biggest miss &amp; progress</small>
           </button>
           <button class="nav-btn" id="btnTable" onclick="toggleDrawer()">
             <strong>Club Gapping Table <span class="kbd">T</span></strong>
@@ -708,6 +708,7 @@
       sessions: [],
       sessionLabels: {},
       sessionTrend: [],
+      clubProgress: {},
       activeClub: "QI4D",
       compareClub: "NONE",
       activeSession: "",
@@ -884,6 +885,8 @@
       const allData = await res.json();
       state.sessions = allData.sessions || [];
       const trend = [];
+      const clubHistory = {};
+
       for (let i = 0; i < state.sessions.length; i++) {
         const sid = state.sessions[i];
         const sRes = await fetch("/api/telemetry?session=" + encodeURIComponent(sid) + "&filter_outliers=false");
@@ -891,13 +894,26 @@
         let dateLabel = "";
         let totalOfflineAbs = 0;
         let count = 0;
+
         sData.clubs.forEach(function (c) {
           c.points.forEach(function (p) {
             if (!dateLabel && p.date) dateLabel = p.date;
             totalOfflineAbs += Math.abs(p.offline_yds);
             count++;
           });
+
+          if (c.shots >= 2) {
+            if (!clubHistory[c.club]) clubHistory[c.club] = [];
+            clubHistory[c.club].push({
+              sid: sid,
+              date: dateLabel || sid,
+              std_offline: c.std_offline,
+              avg_carry: c.avg_carry,
+              shots: c.shots
+            });
+          }
         });
+
         state.sessionLabels[sid] = dateLabel ? (sid + " (" + dateLabel + ")") : sid;
         trend.push({
           id: sid,
@@ -906,7 +922,9 @@
           shots: count
         });
       }
+
       state.sessionTrend = trend;
+      state.clubProgress = clubHistory;
     }
 
     async function loadData(isInitial) {
@@ -1295,6 +1313,42 @@
         + "</svg>";
     }
 
+    function renderClubProgressHTML() {
+      const history = state.clubProgress || {};
+      const clubs = Object.keys(history).filter(function (name) {
+        return history[name].length >= 2;
+      });
+
+      if (!clubs.length) {
+        return "<div class='m-sub' style='margin-top:6px;'>Hit the same club in 2+ sessions to unlock per-club progress deltas.</div>";
+      }
+
+      clubs.sort(function (a, b) {
+        return (CLUB_LOFT_ORDER[a] || 99) - (CLUB_LOFT_ORDER[b] || 99);
+      });
+
+      return clubs.map(function (name) {
+        const entries = history[name];
+        const first = entries[0];
+        const last = entries[entries.length - 1];
+        const delta = +(last.std_offline - first.std_offline).toFixed(1);
+        const improved = delta < 0;
+        const deltaColor = improved ? "#4ade80" : (delta > 0 ? "#fb923c" : "#9aa89e");
+        const arrow = improved ? "down" : (delta > 0 ? "up" : "flat");
+        const carryDiff = +(last.avg_carry - first.avg_carry).toFixed(1);
+        const carryTxt = (carryDiff >= 0 ? "+" : "") + carryDiff + "y carry";
+
+        return "<div style='display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13px;'>"
+          + "<div><b>" + name + "</b> <span style='color:var(--muted); font-size:11px;'>(" + first.date + " &rarr; " + last.date + ")</span></div>"
+          + "<div style='text-align:right;'>"
+          + "<span style='color:" + deltaColor + "; font-weight:700;'>"
+          + (delta === 0 ? "Even" : ("dispersion " + arrow + " " + Math.abs(delta) + " yds"))
+          + "</span>"
+          + " <span style='color:var(--muted); font-size:11px;'>(" + carryTxt + ")</span>"
+          + "</div></div>";
+      }).join("");
+    }
+
     function renderSummary() {
       const container = document.getElementById("summaryContent");
       const allShots = [];
@@ -1376,7 +1430,12 @@
         + "<div class='m-card'><div class='m-label'>Avg Miss Trend (Sessions)</div>"
         + "<div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>"
         + renderTrendSVG()
-        + "</div></div>";
+        + "</div></div>"
+
+        + "<div class='m-card' style='margin-top:12px;'>"
+        + "<div class='m-label'>Progress Per Club Over Time</div>"
+        + renderClubProgressHTML()
+        + "</div>";
     }
 
     document.getElementById("sessionSelect").addEventListener("change", function () { loadData(false); });
