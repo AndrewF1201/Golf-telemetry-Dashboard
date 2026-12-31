@@ -251,7 +251,8 @@ function updateClubImg() {
   if (src) img.src = src;
 }
 
-function showStrike(smash, apex, descent, apexEst, descentEst) {
+function showStrike(club, smash, apex, descent, apexEst, descentEst) {
+  document.getElementById("mSmashSub").textContent = "Tour: " + smashGapText(club, smash);
   document.getElementById("mSmash").textContent = smash == null ? "—" : smash.toFixed(2);
   document.getElementById("mApex").textContent = Math.round(apex) + (apexEst ? " est." : "");
   document.getElementById("mApexSub").textContent = "Descent: " + descent + "\u00b0" + (descentEst ? " est." : "");
@@ -291,11 +292,11 @@ function updateCards() {
     document.getElementById("mBallSub").textContent = "Club: " + s.club_speed_mph + " mph";
     document.getElementById("shotIdxLabel").textContent = state.activeShotIndex + 1;
     document.getElementById("shotCountLabel").textContent = "of " + shots.length;
-    showStrike(s.smash, s.apex_ft, s.descent_deg, s.apex_ft_est, s.descent_deg_est);
+    showStrike(s.club, s.smash, s.apex_ft, s.descent_deg, s.apex_ft_est, s.descent_deg_est);
   } else {
     const c = state.activeClub === "ALL" ? state.clubs[0] : state.clubs.find(x => x.club === state.activeClub);
     if (!c) return;
-    showStrike(c.avg_smash, c.avg_apex, c.avg_descent, c.apex_estimated, c.descent_estimated);
+    showStrike(c.club, c.avg_smash, c.avg_apex, c.avg_descent, c.apex_estimated, c.descent_estimated);
     document.getElementById("mCarry").textContent = c.avg_carry;
     document.getElementById("mCarrySub").textContent = c.club + " avg";
     document.getElementById("mSpin").textContent = c.avg_spin;
@@ -331,6 +332,7 @@ function renderTable() {
       + "<td>" + c.avg_club_speed + " mph</td>"
       + "<td>" + c.avg_spin + " rpm</td>"
       + "<td>" + (c.avg_smash == null ? "—" : c.avg_smash.toFixed(2)) + "</td>"
+      + "<td>" + smashGapText(c.club, c.avg_smash) + "</td>"
       + "<td>" + Math.round(c.avg_apex) + " ft" + (c.apex_estimated ? " est." : "") + "</td>"
       + "<td>" + c.avg_descent + "&deg;" + (c.descent_estimated ? " est." : "") + "</td>"
       + "</tr>";

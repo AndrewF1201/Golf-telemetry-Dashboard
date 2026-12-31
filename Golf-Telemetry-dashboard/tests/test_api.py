@@ -81,3 +81,10 @@ def test_measured_apex_wins_over_estimate(client):
     upload(client, [{**shot("2026-12-28", "Mon 9:00 AM"), "apex_ft": 88, "descent_deg": 47}])
     point = client.get("/api/telemetry", params={"session": "2026-12-28 Mon 9:00 AM"}).json()["clubs"][0]["points"][0]
     assert (point["apex_ft"], point["descent_deg"], point["apex_ft_est"]) == (88, 47, False)
+
+
+def test_reupload_fills_in_apex(client):
+    body = upload(client, [{**shot("2026-12-24", "Thu 3:24 PM"), "apex_ft": 77}]).json()
+    assert (body["added"], body["skipped_duplicates"], body["total_rows"]) == (0, 1, 3)
+    data = client.get("/api/telemetry", params={"session": "2026-12-24 Thu 3:24 PM"}).json()
+    assert data["clubs"][0]["points"][0]["apex_ft"] == 77

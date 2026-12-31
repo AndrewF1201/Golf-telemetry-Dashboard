@@ -39,7 +39,8 @@ def append_shots(path: Path, new_df: pd.DataFrame) -> dict:
     old_df = pd.read_csv(path) if path.exists() else new_df.iloc[0:0]
     combined = pd.concat([old_df, new_df], ignore_index=True)
     before = len(combined)
-    combined = combined.drop_duplicates(subset=REQUIRED_COLS, keep="first")
+    # A repeated shot can still fill in columns it was missing, such as apex_ft
+    combined = combined.groupby(REQUIRED_COLS, as_index=False, sort=False, dropna=False).first()
     combined.to_csv(path, index=False)
     return {
         "added": int(len(combined) - len(old_df)),
