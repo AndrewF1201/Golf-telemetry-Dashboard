@@ -1,5 +1,28 @@
 // Pure calculations: no DOM access, so they can be tested with `node --test`.
 
+// Smash factor targets. Driver to PW: TrackMan PGA Tour averages.
+// Wedges past PW have no published figure here, so those three are estimates.
+const SMASH_TARGETS = {
+  "QI4D": 1.49, "Rogue ST DR": 1.49, "Stealth 2 3W": 1.47, "Qi35 5 Wood": 1.47,
+  "Paradym 4H": 1.47, "P790 4 Iron": 1.44, "P790 5i": 1.41, "P790 6i": 1.39,
+  "P790 7i": 1.34, "P790 8i": 1.33, "P790 9i": 1.29, "P790 PW": 1.24,
+  "MG5 48": 1.21, "MG5 52": 1.17, "Vokey 52": 1.17, "MG5 58": 1.12
+};
+const ESTIMATED_TARGETS = ["MG5 48", "MG5 52", "Vokey 52", "MG5 58"];
+
+// Compare a smash factor with the club's target; null when either is unknown
+function smashGap(club, smash) {
+  const target = SMASH_TARGETS[club];
+  if (!target || smash == null) return null;
+  return { target, diff: +(smash - target).toFixed(2), estimated: ESTIMATED_TARGETS.includes(club) };
+}
+
+function smashGapText(club, smash) {
+  const g = smashGap(club, smash);
+  if (!g) return "No target";
+  return g.target.toFixed(2) + (g.estimated ? " est." : "") + " (" + (g.diff > 0 ? "+" : "") + g.diff.toFixed(2) + ")";
+}
+
 function offlinePct(club) {
   return (club.std_offline / club.avg_carry) * 100;
 }
@@ -36,6 +59,27 @@ function rankClubs(clubs, minSample) {
   };
 }
 
+// Highest smash relative to that club's average, among shots within 5% of carry of the target line.
+// Falls back to the straightest shot. Clubs under minSample are skipped when possible.
+function purestStrike(clubs, minSample) {
+  const eligible = clubs.filter(c => c.shots >= minSample);
+  const shots = [];
+  (eligible.length ? eligible : clubs).forEach(c => c.points.forEach(p => {
+    if (p.smash && c.avg_smash && p.carry_yds > 0) {
+      shots.push(Object.assign({}, p, {
+        club: c.club,
+        relSmash: p.smash / c.avg_smash,
+        offPct: (Math.abs(p.offline_yds) / p.carry_yds) * 100
+      }));
+    }
+  }));
+  if (!shots.length) return null;
+  const straight = shots.filter(s => s.offPct <= 5);
+  return straight.length
+    ? straight.reduce((a, b) => (b.relSmash > a.relSmash ? b : a))
+    : shots.reduce((a, b) => (b.offPct < a.offPct ? b : a));
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { offlinePct, carryGaps, missStats, countInside, rankClubs };
+  module.exports = { offlinePct, carryGaps, missStats, countInside, rankClubs, purestStrike, smashGap, smashGapText };
 }

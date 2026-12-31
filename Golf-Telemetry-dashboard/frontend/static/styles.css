@@ -133,3 +133,11 @@ label.pill-upload { display: inline-flex; align-items: center; }
   .drawer { position: static; display: block !important; background: #fff; color: #000; inset: 0; }
   .m-card { background: #f4f4f4; color: #000; border-color: #ccc; }
 }
+
+/* Seven cards have to fit in the rail */
+.metric-rail { gap: 6px; }
+.metric-rail .m-card { flex-shrink: 0; padding: 5px 11px; }
+.metric-rail .m-val { font-size: 23px; }
+.metric-rail .m-sub { margin-top: 0; }
+.club-link { cursor: pointer; }
+.club-link:hover, .club-link:focus-visible { background: rgba(34, 197, 94, 0.1); }

@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { carryGaps, missStats, countInside, rankClubs } = require("../frontend/static/stats.js");
+const { carryGaps, missStats, countInside, rankClubs, purestStrike, smashGapText } = require("../frontend/static/stats.js");
 
 test("gaps follow the row order shown in the table", () => {
   assert.deepStrictEqual(carryGaps([{ avg_carry: 130.2 }, { avg_carry: 99.4 }, { avg_carry: 95.8 }]), [30.8, 3.6, null]);
@@ -23,4 +23,17 @@ test("clubs are ranked relative to carry, ignoring small samples", () => {
   ];
   const { tightest, widest } = rankClubs(clubs, 8);
   assert.deepStrictEqual([tightest.club, widest.club], ["driver", "wedge"]);
+});
+
+test("purest strike needs to be near the target line", () => {
+  const points = [
+    { smash: 1.4, carry_yds: 150, offline_yds: 40 },
+    { smash: 1.3, carry_yds: 150, offline_yds: 2 }
+  ];
+  assert.strictEqual(purestStrike([{ club: "7i", shots: 10, avg_smash: 1.3, points }], 8).smash, 1.3);
+});
+
+test("smash is compared with the club's own target", () => {
+  assert.strictEqual(smashGapText("P790 9i", 1.10), "1.29 (-0.19)");
+  assert.strictEqual(smashGapText("MG5 48", 0.93), "1.21 est. (-0.28)");
 });

@@ -1,6 +1,15 @@
 import numpy as np
 import pandas as pd
 
+from backend.flight import simulate
+
+
+POINT_COLS = [
+    "date", "session_id", "carry_yds", "total_yds", "offline_yds", "ball_speed_mph",
+    "club_speed_mph", "launch_deg", "spin_rpm", "smash", "apex_ft", "descent_deg",
+    "apex_ft_est", "descent_deg_est",
+]
+
 
 def compute_ellipse_points(offline: np.ndarray, carry: np.ndarray, n_std: float = 1.5, num_points: int = 80):
     """Return x (offline) and y (carry) coordinates for a covariance dispersion ellipse."""
@@ -22,10 +31,27 @@ def compute_ellipse_points(offline: np.ndarray, carry: np.ndarray, n_std: float 
     return (ellipse[0] + mean_x).round(2).tolist(), (ellipse[1] + mean_y).round(2).tolist()
 
 
+def add_shot_metrics(df: pd.DataFrame) -> pd.DataFrame:
+    """Add smash factor, apex and descent angle. Measured columns win over estimates."""
+    df = df.copy()
+    speed = df["club_speed_mph"].where(df["club_speed_mph"] > 0)
+    df["smash"] = (df["ball_speed_mph"] / speed).round(2)
+
+    flights = [simulate(b, l, s) for b, l, s in zip(df["ball_speed_mph"], df["launch_deg"], df["spin_rpm"])]
+    for col, idx in (("apex_ft", 1), ("descent_deg", 2)):
+        estimate = pd.Series([f[idx] for f in flights], index=df.index)
+        measured = pd.to_numeric(df[col], errors="coerce") if col in df else estimate * float("nan")
+        df[col + "_est"] = measured.isna()
+        df[col] = measured.fillna(estimate).round(1)
+    return df
+
+
 def summarize_clubs(df: pd.DataFrame, filter_outliers: bool = False):
     summaries = []
     if df.empty:
         return summaries
+
+    df = add_shot_metrics(df)
 
     for club, grp in df.groupby("club"):
         g = grp.copy()
@@ -54,9 +80,14 @@ def summarize_clubs(df: pd.DataFrame, filter_outliers: bool = False):
             "avg_club_speed": round(float(g["club_speed_mph"].mean()), 1),
             "avg_launch": round(float(g["launch_deg"].mean()), 1),
             "avg_spin": int(round(float(g["spin_rpm"].mean()))),
+            "avg_smash": None if g["smash"].isna().all() else round(float(g["smash"].mean()), 2),
+            "avg_apex": round(float(g["apex_ft"].mean()), 1),
+            "avg_descent": round(float(g["descent_deg"].mean()), 1),
+            "apex_estimated": bool(g["apex_ft_est"].any()),
+            "descent_estimated": bool(g["descent_deg_est"].any()),
             "ellipse_x": ell_x,
             "ellipse_y": ell_y,
-            "points": g[["date", "session_id", "carry_yds", "total_yds", "offline_yds", "ball_speed_mph", "club_speed_mph", "launch_deg", "spin_rpm"]].to_dict(orient="records"),
+            "points": g[POINT_COLS].astype(object).where(g[POINT_COLS].notna(), None).to_dict(orient="records"),
         })
 
     # Sort from longest club to shortest club

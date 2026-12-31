@@ -35,6 +35,7 @@ const state = {
   viewMode: "3D",
   activeShotIndex: -1,
   corridorWidth: 20,
+  spotlight: "worst",
   lastOutliers: null,
   demoMode: false,
   replayTimer: null
@@ -217,6 +218,7 @@ async function loadData(isInitial) {
   document.getElementById("shotTotalLabel").textContent = data.total_shots + " Shots";
 
   sel.innerHTML = "<option value=\"ALL\">All Sessions (" + state.sessions.length + ")</option>"
+    + "<option value=\"LAST3\">Last 3 Sessions</option><option value=\"LAST30D\">Last 30 Days</option>"
     + state.sessions.map(s => "<option value=\"" + esc(s) + "\">" + esc(s) + "</option>").join("");
   sel.value = sessionVal;
 
@@ -249,6 +251,28 @@ function updateClubImg() {
   if (src) img.src = src;
 }
 
+function showStrike(club, smash, apex, descent, apexEst, descentEst) {
+  document.getElementById("mSmashSub").textContent = "Tour: " + smashGapText(club, smash);
+  document.getElementById("mSmash").textContent = smash == null ? "—" : smash.toFixed(2);
+  document.getElementById("mApex").textContent = Math.round(apex) + (apexEst ? " est." : "");
+  document.getElementById("mApexSub").textContent = "Descent: " + descent + "\u00b0" + (descentEst ? " est." : "");
+}
+
+// Jump from a progress row to that club's 2D dispersion map
+async function openClubMap(club) {
+  if (!state.clubs.some(c => c.club === club)) {
+    document.getElementById("sessionSelect").value = "ALL";
+    await loadData(false);
+  }
+  state.activeClub = club;
+  state.activeShotIndex = -1;
+  document.getElementById("clubSelect").value = club;
+  updateClubImg();
+  updateCards();
+  renderTable();
+  setViewMode("2D");
+}
+
 function updateCards() {
   const shots = getVisibleShots();
   if (!shots.length) return;
@@ -268,9 +292,11 @@ function updateCards() {
     document.getElementById("mBallSub").textContent = "Club: " + s.club_speed_mph + " mph";
     document.getElementById("shotIdxLabel").textContent = state.activeShotIndex + 1;
     document.getElementById("shotCountLabel").textContent = "of " + shots.length;
+    showStrike(s.club, s.smash, s.apex_ft, s.descent_deg, s.apex_ft_est, s.descent_deg_est);
   } else {
     const c = state.activeClub === "ALL" ? state.clubs[0] : state.clubs.find(x => x.club === state.activeClub);
     if (!c) return;
+    showStrike(c.club, c.avg_smash, c.avg_apex, c.avg_descent, c.apex_estimated, c.descent_estimated);
     document.getElementById("mCarry").textContent = c.avg_carry;
     document.getElementById("mCarrySub").textContent = c.club + " avg";
     document.getElementById("mSpin").textContent = c.avg_spin;
@@ -305,10 +331,28 @@ function renderTable() {
       + "<td>" + c.avg_ball_speed + " mph</td>"
       + "<td>" + c.avg_club_speed + " mph</td>"
       + "<td>" + c.avg_spin + " rpm</td>"
+      + "<td>" + (c.avg_smash == null ? "—" : c.avg_smash.toFixed(2)) + "</td>"
+      + "<td>" + smashGapText(c.club, c.avg_smash) + "</td>"
+      + "<td>" + Math.round(c.avg_apex) + " ft" + (c.apex_estimated ? " est." : "") + "</td>"
+      + "<td>" + c.avg_descent + "&deg;" + (c.descent_estimated ? " est." : "") + "</td>"
       + "</tr>";
   }).join("");
 }
 
+// Summary content is rebuilt often, so listen on its container
+document.getElementById("summaryContent").addEventListener("click", e => {
+  const toggle = e.target.closest("[data-spotlight]");
+  if (toggle) {
+    state.spotlight = toggle.dataset.spotlight;
+    return renderSummary();
+  }
+  const row = e.target.closest("[data-club]");
+  if (row) openClubMap(row.dataset.club);
+});
+document.getElementById("summaryContent").addEventListener("keydown", e => {
+  const row = e.target.closest("[data-club]");
+  if (row && e.key === "Enter") openClubMap(row.dataset.club);
+});
 document.getElementById("sessionSelect").addEventListener("change", () => loadData(false));
 
 document.getElementById("outlierToggle").addEventListener("change", () => loadData(false));

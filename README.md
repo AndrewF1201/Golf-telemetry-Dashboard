@@ -16,6 +16,8 @@ Then open http://127.0.0.1:8000. Set `DEMO_MODE=true` to turn off uploads when h
 
 `date, session_id, club, carry_yds, total_yds, offline_yds, ball_speed_mph, club_speed_mph, launch_deg, spin_rpm`
 
+Optional columns `apex_ft` and `descent_deg` are used when present. Otherwise both are estimated from ball speed, launch and spin, and marked "est.".
+
 Uploads are added to your history, and duplicate rows are skipped.
 
 ## Tests
