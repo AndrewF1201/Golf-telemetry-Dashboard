@@ -28,7 +28,7 @@ function renderClubProgressHTML() {
     const first = entries[0], last = entries[entries.length - 1];
     const delta = +(last.std_offline - first.std_offline).toFixed(1);
     const color = delta < 0 ? "#4ade80" : (delta > 0 ? "#fb923c" : "#9aa89e");
-    return "<div style='display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13px;'>"
+    return "<div class='club-link' data-club='" + esc(name) + "' tabindex='0' title='Open 2D dispersion map' style='display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13px;'>"
       + "<div><b>" + esc(name) + "</b> <span style='color:var(--muted); font-size:11px;'>(" + esc(first.date) + " &rarr; " + esc(last.date) + ")</span>"
       + miniChartSVG(entries) + "</div>"
       + "<div style='text-align:right; white-space:nowrap;'>"
@@ -49,6 +49,27 @@ function renderTrendSVG() {
     return x.toFixed(1) + "," + y.toFixed(1);
   }).join(" ");
   return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:6px;'><polyline fill='none' stroke='#22c55e' stroke-width='2.5' points='" + pts + "' /></svg>";
+}
+
+// Worst miss or purest strike, switched by the two buttons
+function spotlightHTML(biggestMiss, missDir) {
+  const best = state.spotlight === "best" ? purestStrike(state.clubs, MIN_SAMPLE) : null;
+  const shot = best || biggestMiss;
+  const side = best ? (shot.offline_yds < 0 ? "left" : "right") : missDir.toLowerCase();
+  const safeClub = String(shot.club).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const button = (key, label) => "<button class='pill' data-spotlight='" + key + "'"
+    + (state.spotlight === key ? " style='border-color:var(--accent); background:rgba(34,197,94,0.16);'" : "") + ">" + label + "</button>";
+
+  return "<div class='m-card' style='margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:14px;'>"
+    + "<div><div class='m-label'>" + (best ? "Purest Strike" : "Biggest Miss Breakdown") + "</div>"
+    + "<p style='margin:6px 0 0; font-size:14px; color:#e6efe8;'>" + (best ? "Purest strike: " : "Largest miss: ")
+    + "<b>" + esc(shot.club) + "</b> finishing <b>" + Math.abs(shot.offline_yds).toFixed(1) + " yds " + side + "</b> ("
+    + shot.carry_yds + "y carry, " + shot.launch_deg + "&deg; launch, " + shot.spin_rpm + " rpm"
+    + (shot.smash ? ", " + shot.smash.toFixed(2) + " smash" : "") + ").</p></div>"
+    + "<div style='display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;'>"
+    + button("worst", "Worst Miss") + button("best", "Purest Strike")
+    + "<button class='pill' onclick=\"jumpToShot('" + esc(safeClub) + "', " + shot.carry_yds + ", " + shot.offline_yds + ")\">Jump to Shot in 3D</button>"
+    + "</div></div>";
 }
 
 function renderSummary() {
@@ -82,9 +103,7 @@ function renderSummary() {
     tips.push("<b>Confidence anchor:</b> <b>" + esc(tightest.club) + "</b> was your tightest club at <b>" + offlinePct(tightest).toFixed(1) + "% of carry</b> (&plusmn;" + tightest.std_offline + "y).");
   }
 
-  const sid = state.activeSession === "ALL" ? "All Sessions" : state.activeSession;
-  const safeClub = String(biggestMiss.club).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-
+  const sid = { ALL: "All Sessions", LAST3: "Last 3 Sessions", LAST30D: "Last 30 Days" }[state.activeSession] || state.activeSession;
   container.innerHTML =
     "<div style='display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:16px;'>"
     + "<div class='m-card'><div class='m-label'>Session</div><div class='m-val' style='font-size:20px;'>" + esc(sid) + "</div><div class='m-sub'>" + allShots.length + " shots &bull; FlightScope Mevo+</div></div>"
@@ -92,11 +111,7 @@ function renderSummary() {
     + "<div class='m-card'><div class='m-label'>Miss Split</div><div class='m-val'>" + leftPct + "% / " + rightPct + "%</div><div class='m-sub'>Left vs. Right (&gt;2y off)</div></div>"
     + "<div class='m-card'><div class='m-label'>Biggest Miss</div><div class='m-val'>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + "y " + missDir[0] + "</div><div class='m-sub'>" + esc(biggestMiss.club) + " (" + biggestMiss.carry_yds + "y)</div></div>"
     + "</div>"
-    + "<div class='m-card' style='margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:14px;'>"
-    + "<div><div class='m-label'>Biggest Miss Breakdown</div>"
-    + "<p style='margin:6px 0 0; font-size:14px; color:#e6efe8;'>Largest miss: <b>" + esc(biggestMiss.club) + "</b> finishing <b>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + " yds " + missDir.toLowerCase() + "</b> (" + biggestMiss.carry_yds + "y carry, " + biggestMiss.launch_deg + "&deg; launch, " + biggestMiss.spin_rpm + " rpm).</p></div>"
-    + "<button class='pill' onclick=\"jumpToShot('" + safeClub + "', " + biggestMiss.carry_yds + ", " + biggestMiss.offline_yds + ")\">Jump to Shot in 3D</button>"
-    + "</div>"
+    + spotlightHTML(biggestMiss, missDir)
     + "<div style='display:grid; grid-template-columns:1.4fr 1fr; gap:12px;'>"
     + "<div class='m-card'><div class='m-label'>What to Work On Next Time</div><ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>" + tips.map(t => "<li style='margin-bottom:6px;'>" + t + "</li>").join("") + "</ul></div>"
     + "<div class='m-card'><div class='m-label'>Avg Offline % of Carry</div><div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>" + renderTrendSVG() + "</div>"

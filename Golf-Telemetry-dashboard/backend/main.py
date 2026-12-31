@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 import pandas as pd
 
 from backend.analytics import summarize_clubs
-from backend.sessions import session_keys, sort_sessions
+from backend.sessions import select_sessions, session_keys, sort_sessions
 from backend.storage import append_shots, load_shots, validate
 
 app = FastAPI(title="Golf Telemetry Range Studio")
@@ -38,7 +38,7 @@ def get_telemetry(
     sessions = sort_sessions(df)
 
     if session != "ALL":
-        df = df[session_keys(df) == session]
+        df = df[session_keys(df).isin(select_sessions(sessions, session))]
 
     clubs = summarize_clubs(df, filter_outliers=filter_outliers)
 

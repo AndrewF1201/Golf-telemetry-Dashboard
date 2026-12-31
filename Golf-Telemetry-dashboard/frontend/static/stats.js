@@ -36,6 +36,27 @@ function rankClubs(clubs, minSample) {
   };
 }
 
+// Highest smash relative to that club's average, among shots within 5% of carry of the target line.
+// Falls back to the straightest shot. Clubs under minSample are skipped when possible.
+function purestStrike(clubs, minSample) {
+  const eligible = clubs.filter(c => c.shots >= minSample);
+  const shots = [];
+  (eligible.length ? eligible : clubs).forEach(c => c.points.forEach(p => {
+    if (p.smash && c.avg_smash && p.carry_yds > 0) {
+      shots.push(Object.assign({}, p, {
+        club: c.club,
+        relSmash: p.smash / c.avg_smash,
+        offPct: (Math.abs(p.offline_yds) / p.carry_yds) * 100
+      }));
+    }
+  }));
+  if (!shots.length) return null;
+  const straight = shots.filter(s => s.offPct <= 5);
+  return straight.length
+    ? straight.reduce((a, b) => (b.relSmash > a.relSmash ? b : a))
+    : shots.reduce((a, b) => (b.offPct < a.offPct ? b : a));
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { offlinePct, carryGaps, missStats, countInside, rankClubs };
+  module.exports = { offlinePct, carryGaps, missStats, countInside, rankClubs, purestStrike };
 }
