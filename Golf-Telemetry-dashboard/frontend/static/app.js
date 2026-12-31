@@ -377,7 +377,10 @@ document.getElementById("compareSelect").addEventListener("change", e => {
 
 document.getElementById("csvUpload").addEventListener("change", async e => {
   if (!e.target.files.length) return;
-  const { ok, body } = await uploadCsv(e.target.files[0]);
+  const result = await uploadCsv(e.target.files[0]);
+  e.target.value = ""; // lets the same file be picked again
+  if (!result) return;
+  const { ok, body } = result;
   if (ok) {
     alert("Added " + body.added + " new shots (skipped " + body.skipped_duplicates + " duplicates).");
     loadData(true);

@@ -88,3 +88,29 @@ def test_reupload_fills_in_apex(client):
     assert (body["added"], body["skipped_duplicates"], body["total_rows"]) == (0, 1, 3)
     data = client.get("/api/telemetry", params={"session": "2026-12-24 Thu 3:24 PM"}).json()
     assert data["clubs"][0]["points"][0]["apex_ft"] == 77
+
+
+RAW = """club,club name,Shot,Ball (mph),Club (mph),Carry (yds),Total (yds),Spin (rpm),Height (ft),Lateral (yds),Launch V (°)
+Driver,Rogue ST DR,1,127,98.9,205.7,214.4,7775,104.5,55.9 R,14.4
+Driver,Rogue ST DR,2,127.3,98.2,152.9,232.6,1980,10.8,50.6 L,2.1
+Driver,Rogue ST DR,Avg,127.1,98.5,179.3,223.5,4877,57.6,2.6 R,8.2
+Driver,Rogue ST DR,Dev,0.2,0.4,26.4,9.1,2897,46.8,53.2,6.1
+"""
+
+
+def upload_raw(client, date):
+    files = {"file": ("thursday__03_24_pm.csv", RAW.encode("utf-8"))}
+    return client.post("/api/upload", files=files, data={"date": date})
+
+
+def test_flightscope_export_is_converted(client):
+    assert upload_raw(client, "2026-12-17").json()["added"] == 2
+    data = client.get("/api/telemetry", params={"session": "2026-12-17 Thu 3:24 PM"}).json()
+    points = data["clubs"][0]["points"]
+    assert [p["offline_yds"] for p in points] == [55.9, -50.6]
+    assert [p["apex_ft"] for p in points] == [104.5, 10.8]
+    assert not data["clubs"][0]["apex_estimated"]
+
+
+def test_flightscope_export_needs_a_date(client):
+    assert upload_raw(client, "").status_code == 400

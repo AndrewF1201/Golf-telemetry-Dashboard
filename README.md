@@ -12,7 +12,11 @@ uvicorn backend.main:app --reload
 
 Then open http://127.0.0.1:8000. Set `DEMO_MODE=true` to turn off uploads when hosting.
 
-## CSV columns
+## CSV formats
+
+Raw FlightScope (FS Golf) exports upload directly. Keep the original file name, such as `thursday__03_24_pm.csv`, and enter the session date when asked.
+
+Or use these columns:
 
 `date, session_id, club, carry_yds, total_yds, offline_yds, ball_speed_mph, club_speed_mph, launch_deg, spin_rpm`
 

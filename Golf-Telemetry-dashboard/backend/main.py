@@ -3,12 +3,13 @@ from io import StringIO
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, File, Query, UploadFile
+from fastapi import FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 import pandas as pd
 
 from backend.analytics import summarize_clubs
+from backend.flightscope import convert, is_flightscope
 from backend.sessions import select_sessions, session_keys, sort_sessions
 from backend.storage import append_shots, load_shots, validate
 
@@ -53,13 +54,16 @@ def get_telemetry(
 
 
 @app.post("/api/upload")
-async def upload_csv(file: UploadFile = File(...)):
+async def upload_csv(file: UploadFile = File(...), date: str = Form(default="")):
     if DEMO_MODE:
         return JSONResponse(status_code=403, content={"error": "Uploads are turned off in demo mode."})
 
     raw = await file.read()
     try:
-        new_df = validate(pd.read_csv(StringIO(raw.decode("utf-8"))))
+        new_df = pd.read_csv(StringIO(raw.decode("utf-8-sig")))
+        if is_flightscope(new_df):
+            new_df = convert(new_df, file.filename or "", date)
+        new_df = validate(new_df)
         return {"status": "ok", **append_shots(DATA_PATH, new_df)}
     except Exception as e:
         return JSONResponse(status_code=400, content={"error": str(e)})

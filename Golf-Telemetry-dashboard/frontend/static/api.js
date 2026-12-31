@@ -4,9 +4,27 @@ async function fetchTelemetry(session, outliers) {
   return res.json();
 }
 
+// Raw FlightScope exports have no date, so suggest the latest matching weekday
+function guessSessionDate(filename) {
+  const day = filename.match(/(sun|mon|tue|wed|thu|fri|sat)/i);
+  const date = new Date();
+  if (day) {
+    const wanted = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(day[1].toLowerCase());
+    date.setDate(date.getDate() - ((date.getDay() - wanted + 7) % 7));
+  }
+  const pad = n => String(n).padStart(2, "0");
+  return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+}
+
 async function uploadCsv(file) {
   const form = new FormData();
   form.append("file", file);
+  const header = (await file.slice(0, 2000).text()).split("\n")[0];
+  if (header.includes("Ball (mph)")) {
+    const date = window.prompt("FlightScope export: what date was this session? (YYYY-MM-DD)", guessSessionDate(file.name));
+    if (date === null) return null;
+    form.append("date", date.trim());
+  }
   const res = await fetch("/api/upload", { method: "POST", body: form });
   return { ok: res.ok, body: await res.json() };
 }
