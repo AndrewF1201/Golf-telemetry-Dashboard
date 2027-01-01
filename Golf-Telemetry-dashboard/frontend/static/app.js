@@ -66,7 +66,7 @@ function syncAdjustLabels() {
   document.querySelectorAll("[data-adj-label]").forEach(el => {
     const [group, key] = el.dataset.adjLabel.split(".");
     if (ADJUST[group] && key in ADJUST[group]) {
-      el.textContent = ADJUST[group][key] ? fmtSigned(ADJUST[group][key]) : "";
+      el.textContent = fmtSigned(ADJUST[group][key]);
     }
   });
 }
@@ -177,50 +177,6 @@ function renderNumbers() {
   grid.innerHTML = html;
 }
 
-// The sum behind the number, in one row. The last cell is the answer.
-function equationHTML(cells) {
-  return "<div class='tc-eq' style='grid-template-columns:repeat(" + cells.length + ", minmax(0, 1fr))'>"
-    + cells.map(([value, label]) => "<div><b>" + value + "</b><span>" + label + "</span></div>").join("")
-    + "</div>";
-}
-
-// Where the pin, the target and each club's number sit next to each other
-function distanceLineHTML(pin, pinName, target, best, alt) {
-  const values = [pin, target, best.number].concat(alt ? [alt.number] : []);
-  const low = Math.min(...values), high = Math.max(...values);
-  const span = Math.max(high - low, 12);
-  const at = v => 50 + ((v - (low + high) / 2) / span) * 44; // stays between 28% and 72%
-
-  const label = (cls, value, text, side) =>
-    "<span class='tc-line-label " + cls + " " + side + "' style='left:" + at(value) + "%'>" + esc(text) + "</span>";
-  // Two labels on the same row lean away from each other so they never collide
-  const pair = (cls, a, aText, b, bText) => {
-    if (a === b) return label(cls, a, aText + " \u00b7 " + bText, "mid");
-    return label(cls, a, aText, a < b ? "before" : "after") + label(cls, b, bText, a < b ? "after" : "before");
-  };
-  const clubText = c => c.club + " \u00b7 " + c.number;
-  const dot = (cls, value) => "<i class='" + cls + "' style='left:" + at(value) + "%'></i>";
-
-  const summary = pinName + " " + pin + ", target " + target + ", " + best.club + " " + best.number
-    + (alt ? ", " + alt.club + " " + alt.number : "");
-  return "<div class='tc-line' role='img' aria-label='" + esc(summary) + "'>"
-    + "<div class='tc-line-track'></div>"
-    + pair("top", pin, pinName === "Pin" ? "Pin" : pinName + " " + pin, target, "Target " + target)
-    + dot("tc-mark-pin", pin) + dot("tc-mark-target", target)
-    + (alt ? dot("tc-mark-alt", alt.number) : "") + dot("tc-mark-best", best.number)
-    + (alt ? pair("bottom", best.number, clubText(best), alt.number, clubText(alt)) : label("bottom", best.number, clubText(best), "mid"))
-    + "</div>";
-}
-
-// Distance says which club; this says where to start it
-function sideHTML(y) {
-  if (!y || y.miss === undefined) return "";
-  if (!y.miss) return "<div class='tc-side'>No regular left or right miss. Start it at the pin.</div>";
-  const other = y.miss.side === "right" ? "left" : "right";
-  return "<div class='tc-side miss'>Usually finishes " + y.miss.yards + " yds " + y.miss.side
-    + ". <b>Start it " + y.miss.yards + " yds " + other + ".</b></div>";
-}
-
 function renderTargetCaddy() {
   const input = document.getElementById("targetYardsInput");
   const out = document.getElementById("targetResult");
@@ -230,7 +186,7 @@ function renderTargetCaddy() {
   const windLieAdj = ADJUST.wind[targetWind] + ADJUST.lie[targetLie];
   const playsLike = Math.max(0, rangefinder + windLieAdj);
   const pinAdj = ADJUST.pin[targetPin];
-  const aim = Math.max(0, playsLike + pinAdj);
+  const target = Math.max(0, playsLike + pinAdj);
 
   // Hide +5 / -5 on Pin buttons inside 80 yds (they only change shot type there)
   document.querySelectorAll(".pin-adj-num").forEach(el => {
@@ -269,32 +225,72 @@ function renderTargetCaddy() {
     out.innerHTML =
       "<div class='tc-hit-label'>Hit</div>"
       + "<div class='tc-club'>" + esc(rec.club) + "</div>"
+      + "<div class='tc-club-sub'>Plays like " + playsLike + " yds</div>"
       + "<div class='tc-desc'>" + esc(rec.desc) + "</div>"
-      + (targetPin === "back" ? "" : sideHTML(pool.find(y => y.club === rec.club)))
-      + equationHTML([[rangefinder, "Pin"], [fmtSigned(windLieAdj), "Wind, lie"], [playsLike, "Plays like"]])
       + "<div class='tc-alt-row'><span class='tc-alt-label'>" + esc(rec.altLabel) + "</span><span class='tc-alt-club'>" + esc(rec.alt) + "</span></div>";
     return;
   }
 
   // Zone 3: Full-Swing Zone (> 80 yds)
   const ranked = pool
-    .map(y => ({ y, diff: Math.abs(getNum(y) - aim) }))
+    .map(y => ({ y, diff: Math.abs(getNum(y) - target) }))
     .sort((a, b) => a.diff - b.diff);
 
   const best = ranked[0].y;
   const alt = ranked[1] ? ranked[1].y : null;
-  const pinLabel = targetPin === "front" ? "Front pin" : targetPin === "back" ? "Back pin" : "Middle pin";
-  // Club numbers are compared with how far the shot plays, so that is where the pin goes on the line
-  const pinName = windLieAdj ? "Plays" : "Pin";
-  const onLine = c => c && { club: c.club, number: getNum(c) };
+  const bestNum = getNum(best);
+  const altNum = alt ? getNum(alt) : null;
+
+  // Map points onto a clean horizontal distance line (12% to 88% padding)
+  const pts = [playsLike, target, bestNum].concat(altNum !== null ? [altNum] : []);
+  const minV = Math.min(...pts) - 3;
+  const maxV = Math.max(...pts) + 3;
+  const pos = v => {
+    if (maxV === minV) return 50;
+    return 12 + ((v - minV) / (maxV - minV)) * 76;
+  };
+
+  const shortClub = name => name.replace(/^P790\s+/i, "");
+
+  // Avoid overlapping "Pin" and "Target" labels when playsLike === target
+  const sameSpot = playsLike === target;
+  const topMarkers = sameSpot
+    ? "<div class='tc-pin-lbl' style='left:" + pos(playsLike) + "%'>Pin / Target " + target + "</div>"
+      + "<div class='tc-pin-tick' style='left:" + pos(playsLike) + "%'></div>"
+      + "<div class='tc-dot target' style='left:" + pos(target) + "%'></div>"
+    : "<div class='tc-pin-lbl' style='left:" + pos(playsLike) + "%'>Pin</div>"
+      + "<div class='tc-pin-tick' style='left:" + pos(playsLike) + "%'></div>"
+      + "<div class='tc-dot-lbl-top' style='left:" + pos(target) + "%'>Target " + target + "</div>"
+      + "<div class='tc-dot target' style='left:" + pos(target) + "%'></div>";
+
+  const lineHTML =
+    "<div class='tc-line-wrap'>"
+      + "<div class='tc-line-track'></div>"
+      + topMarkers
+      + "<div class='tc-dot best' style='left:" + pos(bestNum) + "%'></div>"
+      + "<div class='tc-dot-lbl-bot' style='left:" + pos(bestNum) + "%'>" + esc(shortClub(best.club)) + "</div>"
+      + (alt
+        ? "<div class='tc-dot alt' style='left:" + pos(altNum) + "%'></div>"
+          + "<div class='tc-dot-lbl-bot muted' style='left:" + pos(altNum) + "%'>" + esc(shortClub(alt.club)) + " &middot; " + altNum + "</div>"
+        : "")
+    + "</div>";
+
+  const pinLbl = targetPin === "front" ? "Front pin" : (targetPin === "back" ? "Back pin" : "Middle pin");
+
+  const mathRowHTML =
+    "<div class='tc-math-row'>"
+      + "<div class='tc-math-cell'><span class='tc-math-val'>" + rangefinder + "</span><span class='tc-math-lbl'>Pin</span></div>"
+      + "<div class='tc-math-cell'><span class='tc-math-val'>" + fmtSigned(windLieAdj) + "</span><span class='tc-math-lbl'>Wind, lie</span></div>"
+      + "<div class='tc-math-cell'><span class='tc-math-val'>" + fmtSigned(pinAdj) + "</span><span class='tc-math-lbl'>" + pinLbl + "</span></div>"
+      + "<div class='tc-math-cell target-pill'><span class='tc-math-val'>" + target + "</span><span class='tc-math-lbl'>Target</span></div>"
+    + "</div>";
 
   out.innerHTML =
     "<div class='tc-hit-label'>Hit</div>"
     + "<div class='tc-club'>" + esc(best.club) + "</div>"
-    + "<div class='tc-number'>Your number: " + getNum(best) + " yds " + esc(best.measure || "carry") + "</div>"
-    + sideHTML(best)
-    + distanceLineHTML(playsLike, pinName, aim, onLine(best), onLine(alt))
-    + equationHTML([[rangefinder, "Pin"], [fmtSigned(windLieAdj), "Wind, lie"], [fmtSigned(pinAdj), pinLabel], [aim, "Target"]]);
+    + "<div class='tc-club-sub'>Your number: " + bestNum + " yds" + (best.measure ? " " + esc(best.measure) : "") + "</div>"
+    + lineHTML
+    + mathRowHTML;
 }
 
 function stepTargetYards(delta) {
@@ -416,6 +412,20 @@ function jumpToShot(club, carry, offline) {
   updateCards();
 }
 
+function updateYardRec() {
+  const inp = document.getElementById("targetYardInput");
+  const out = document.getElementById("yardRecText");
+  if (!inp || !out) return;
+  const target = parseFloat(inp.value);
+  const reliable = state.clubs.filter(c => c.shots >= MIN_SAMPLE);
+  if (!target || !reliable.length) {
+    out.textContent = "yd";
+    return;
+  }
+  const best = reliable.reduce((a, b) => Math.abs(b.avg_carry - target) < Math.abs(a.avg_carry - target) ? b : a);
+  out.textContent = best.club + " (" + best.avg_carry + "y)";
+}
+
 async function loadData(isInitial) {
   stopReplay();
   const outlierEl = document.getElementById("outlierToggle");
@@ -470,6 +480,7 @@ async function loadData(isInitial) {
 
   updateClubImg();
   updateCards();
+  updateYardRec();
   renderTable();
   renderNumbers();
   if (state.activeTab === "practice") renderSummary();
