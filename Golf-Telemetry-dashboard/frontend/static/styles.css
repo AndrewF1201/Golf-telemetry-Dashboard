@@ -141,3 +141,11 @@ label.pill-upload { display: inline-flex; align-items: center; }
 .metric-rail .m-sub { margin-top: 0; }
 .club-link { cursor: pointer; }
 .club-link:hover, .club-link:focus-visible { background: rgba(34, 197, 94, 0.1); }
+
+#finishDialog { background: #101412; color: #e6efe8; border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 16px; padding: 20px; width: min(560px, 92vw); max-height: 85vh; }
+#finishDialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+#finishDialog table { width: 100%; border-collapse: collapse; font-size: 14px; }
+#finishDialog th, #finishDialog td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+/* Keep every sidebar button reachable on short screens */
+.nav-btn { flex-shrink: 0; }

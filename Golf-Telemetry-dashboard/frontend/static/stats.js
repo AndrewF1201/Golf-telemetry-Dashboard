@@ -80,6 +80,17 @@ function purestStrike(clubs, minSample) {
     : shots.reduce((a, b) => (b.offPct < a.offPct ? b : a));
 }
 
+// Club numbers as CSV. Text that a spreadsheet would run as a formula is quoted out.
+function numbersCsv(yardages, minSample) {
+  const cell = value => {
+    const text = String(value).replace(/^[=+\-@]/, "'$&");
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const rows = yardages.map(y => [y.club, y.number, y.measure, y.carry, y.total, y.solid_shots, y.solid_shots >= minSample ? "good" : "low"]);
+  return [["Club", "Distance", "Measure", "Carry", "Total", "Solid shots", "Confidence"], ...rows]
+    .map(row => row.map(cell).join(",")).join("\n") + "\n";
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { offlinePct, carryGaps, missStats, countInside, rankClubs, purestStrike, smashGap, smashGapText };
+  module.exports = { offlinePct, carryGaps, missStats, countInside, rankClubs, purestStrike, smashGap, smashGapText, numbersCsv };
 }

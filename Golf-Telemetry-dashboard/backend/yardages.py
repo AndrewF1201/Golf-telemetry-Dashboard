@@ -29,6 +29,11 @@ def _number(shots: pd.DataFrame, column: str) -> int:
     return int(round(shots[column].tail(RECENT_SHOTS).median()))
 
 
+def solid_shots(shots: pd.DataFrame) -> pd.DataFrame:
+    """Drop mishits. Judged on carry, since a topped shot can still roll a long way."""
+    return shots[shots["carry_yds"] >= SOLID_SHARE * shots["carry_yds"].quantile(0.75)]
+
+
 def club_yardages(df: pd.DataFrame) -> list[dict]:
     """One entry per club: play number, solid shot count and any justified change."""
     if df.empty:
@@ -42,11 +47,11 @@ def club_yardages(df: pd.DataFrame) -> list[dict]:
     results = []
     for club, shots in df.groupby("club", sort=False):
         column = distance_column(str(club), shots)
-        # Mishits are always judged on carry, since a topped shot can still roll a long way
-        solid = shots[shots["carry_yds"] >= SOLID_SHARE * shots["carry_yds"].quantile(0.75)]
+        solid = solid_shots(shots)
         before = solid[solid["day"] < newest]
         new = solid[solid["day"] == newest]
-        entry = {"club": str(club), "number": _number(solid, column), "measure": column.removesuffix("_yds"), "solid_shots": len(solid), "change": None}
+        entry = {"club": str(club), "number": _number(solid, column), "measure": column.removesuffix("_yds"), "solid_shots": len(solid), "change": None,
+                 "carry": _number(solid, "carry_yds"), "total": _number(solid, "total_yds")}
 
         if len(before) >= MIN_BEFORE and len(new) >= MIN_NEW:
             old, now = _number(before, column), entry["number"]

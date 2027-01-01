@@ -65,6 +65,10 @@
             <small>Loft-ordered averages</small>
           </button>
 
+          <button class="nav-btn" id="btnFinish" onclick="finishSession()">
+            <strong>Finish Session</strong>
+            <small>Save your club numbers</small>
+          </button>
           <div class="nav-section-title" style="margin-top:8px;">Playback</div>
           <button class="nav-btn" id="btnPlay" onclick="toggleReplay()">
             <strong id="playTitle">Play Shot Replay <span class="kbd">P</span></strong>
@@ -169,6 +173,20 @@
   <script src="/static/api.js"></script>
   <script src="/static/charts.js"></script>
   <script src="/static/summary.js"></script>
+  <dialog id="finishDialog" aria-labelledby="finishTitle">
+    <h2 id="finishTitle">Your Club Numbers</h2>
+    <p>Yards, from all your sessions with mishits removed. Faded rows have few shots.</p>
+    <table>
+      <thead><tr><th>Club</th><th>Use this</th><th>Carry</th><th>Total</th><th>Solid shots</th></tr></thead>
+      <tbody id="finishBody"></tbody>
+    </table>
+    <div class="dialog-actions">
+      <button class="pill" onclick="copyNumbers(this)">Copy</button>
+      <button class="pill" onclick="downloadNumbers()">Download CSV</button>
+      <form method="dialog"><button class="pill">Close</button></form>
+    </div>
+  </dialog>
+  <script src="/static/goals.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

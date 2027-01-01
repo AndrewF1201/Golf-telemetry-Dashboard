@@ -16,6 +16,11 @@ function guessSessionDate(filename) {
   return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
 }
 
+async function fetchGoal(club, target) {
+  const res = await fetch("/api/goal?club=" + encodeURIComponent(club) + "&target=" + target);
+  return res.ok ? res.json() : null;
+}
+
 async function uploadCsv(file) {
   const form = new FormData();
   form.append("file", file);

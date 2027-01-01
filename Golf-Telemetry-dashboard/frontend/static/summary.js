@@ -131,10 +131,12 @@ function renderSummary() {
     + "<div class='m-card'><div class='m-label'>Biggest Miss</div><div class='m-val'>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + "y " + missDir[0] + "</div><div class='m-sub'>" + esc(biggestMiss.club) + " (" + biggestMiss.carry_yds + "y)</div></div>"
     + "</div>"
     + yardageHTML()
+    + goalsHTML()
     + spotlightHTML(biggestMiss, missDir)
     + "<div style='display:grid; grid-template-columns:1.4fr 1fr; gap:12px;'>"
     + "<div class='m-card'><div class='m-label'>What to Work On Next Time</div><ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>" + tips.map(t => "<li style='margin-bottom:6px;'>" + t + "</li>").join("") + "</ul></div>"
     + "<div class='m-card'><div class='m-label'>Avg Offline % of Carry</div><div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>" + renderTrendSVG() + "</div>"
     + "</div>"
     + "<div class='m-card' style='margin-top:12px;'><div class='m-label'>Progress Per Club Over Time</div>" + renderClubProgressHTML() + "</div>";
+  renderGoals();
 }

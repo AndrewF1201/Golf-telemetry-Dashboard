@@ -36,6 +36,7 @@ const state = {
   activeShotIndex: -1,
   corridorWidth: 20,
   yardages: [],
+  goals: loadGoals(),
   spotlight: "worst",
   lastOutliers: null,
   demoMode: false,
@@ -348,6 +349,7 @@ document.getElementById("summaryContent").addEventListener("click", e => {
     state.spotlight = toggle.dataset.spotlight;
     return renderSummary();
   }
+  handleGoalClick(e);
   const row = e.target.closest("[data-club]");
   if (row) openClubMap(row.dataset.club);
 });
@@ -392,7 +394,7 @@ document.getElementById("csvUpload").addEventListener("change", async e => {
 });
 
 document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || document.querySelector("dialog[open]")) return;
   if (e.key === "ArrowRight") stepShot(1);
   else if (e.key === "ArrowLeft") stepShot(-1);
   else if (e.key === " ") { e.preventDefault(); showAllShots(); }
