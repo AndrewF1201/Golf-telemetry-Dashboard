@@ -86,3 +86,11 @@ async def upload_csv(file: UploadFile = File(...), date: str = Form(default=""))
         return {"status": "ok", **append_shots(DATA_PATH, new_df)}
     except Exception as e:
         return JSONResponse(status_code=400, content={"error": str(e)})
+
+
+# Without this the browser can keep running old copies of the app after an update
+@app.middleware("http")
+async def always_revalidate(request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
