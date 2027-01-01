@@ -96,7 +96,7 @@ function numbersCsv(yardages, minSample) {
     const ready = y.solid_shots >= minSample;
     return [y.club, playText(y, minSample), y.measure, ready ? y.safe_carry : "", y.low, y.high, y.solid_shots];
   });
-  return [["Club", "Play", "Measure", "To clear (carry)", "Lowest", "Farthest", "Solid shots"], ...rows]
+  return [["Club", "Play", "Measure", "Safe carry", "Lowest", "Farthest", "Solid shots"], ...rows]
     .map(row => row.map(cell).join(",")).join("\n") + "\n";
 }
 
