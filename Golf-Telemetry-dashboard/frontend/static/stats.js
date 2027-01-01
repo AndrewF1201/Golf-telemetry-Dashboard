@@ -80,6 +80,26 @@ function purestStrike(clubs, minSample) {
     : shots.reduce((a, b) => (b.offPct < a.offPct ? b : a));
 }
 
+// A number is only offered once there are enough solid shots behind it
+function playText(y, minSample) {
+  const missing = minSample - y.solid_shots;
+  return missing > 0 ? "needs " + missing + " more shot" + (missing > 1 ? "s" : "") : String(y.number);
+}
+
+// Club numbers as CSV. Text that a spreadsheet would run as a formula is quoted out.
+function numbersCsv(yardages, minSample) {
+  const cell = value => {
+    const text = String(value).replace(/^[=+\-@]/, "'$&");
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const rows = yardages.map(y => {
+    const ready = y.solid_shots >= minSample;
+    return [y.club, playText(y, minSample), y.measure, ready ? y.safe_carry : "", y.low, y.high, y.solid_shots];
+  });
+  return [["Club", "Play", "Measure", "To clear (carry)", "Lowest", "Farthest", "Solid shots"], ...rows]
+    .map(row => row.map(cell).join(",")).join("\n") + "\n";
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { offlinePct, carryGaps, missStats, countInside, rankClubs, purestStrike, smashGap, smashGapText };
+  module.exports = { offlinePct, carryGaps, missStats, countInside, rankClubs, purestStrike, smashGap, smashGapText, numbersCsv, playText };
 }

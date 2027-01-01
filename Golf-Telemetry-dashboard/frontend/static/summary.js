@@ -61,13 +61,13 @@ function yardageHTML() {
       + (up ? "up " : "down ") + Math.abs(c.to - c.from) + " yds</b> from " + c.from + " (" + c.shots + " solid shots on " + esc(c.date) + ").</li>";
   }).join("");
   const numbers = state.yardages.map(y => "<div style='padding:6px 10px; border:1px solid rgba(255,255,255,0.1); border-radius:10px;"
-    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + y.number + "</b> " + y.measure + "</div>").join("");
+    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + playText(y, MIN_SAMPLE) + "</b>" + (y.solid_shots < MIN_SAMPLE ? "" : " " + y.measure + " (" + y.low + " - " + y.high + ")") + "</div>").join("");
 
   return "<div class='m-card' style='margin-bottom:14px;'><div class='m-label'>Your Club Numbers (yds)</div>"
     + (advice ? "<ul style='margin:8px 0; padding-left:18px; font-size:14px; color:#e6efe8;'>" + advice + "</ul>"
       : "<p style='margin:8px 0; font-size:14px; color:#e6efe8;'>No number changes this week.</p>")
     + "<div style='display:flex; flex-wrap:wrap; gap:8px; font-size:13px; color:#e6efe8;'>" + numbers + "</div>"
-    + "<div class='m-sub' style='margin-top:8px;'>All sessions, mishits removed. Faded clubs have under " + MIN_SAMPLE + " solid shots.</div></div>";
+    + "<div class='m-sub' style='margin-top:8px;'>All sessions, mishits removed. Faded clubs need " + MIN_SAMPLE + " solid shots before they get a number.</div></div>";
 }
 
 // Worst miss or purest strike, switched by the two buttons
@@ -131,10 +131,12 @@ function renderSummary() {
     + "<div class='m-card'><div class='m-label'>Biggest Miss</div><div class='m-val'>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + "y " + missDir[0] + "</div><div class='m-sub'>" + esc(biggestMiss.club) + " (" + biggestMiss.carry_yds + "y)</div></div>"
     + "</div>"
     + yardageHTML()
+    + goalsHTML()
     + spotlightHTML(biggestMiss, missDir)
     + "<div style='display:grid; grid-template-columns:1.4fr 1fr; gap:12px;'>"
     + "<div class='m-card'><div class='m-label'>What to Work On Next Time</div><ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>" + tips.map(t => "<li style='margin-bottom:6px;'>" + t + "</li>").join("") + "</ul></div>"
     + "<div class='m-card'><div class='m-label'>Avg Offline % of Carry</div><div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>" + renderTrendSVG() + "</div>"
     + "</div>"
     + "<div class='m-card' style='margin-top:12px;'><div class='m-label'>Progress Per Club Over Time</div>" + renderClubProgressHTML() + "</div>";
+  renderGoals();
 }

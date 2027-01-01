@@ -17,11 +17,11 @@ def change(*days):
 
 def test_clear_gain_is_reported():
     result = change(("2026-12-01", [150] * 6), ("2026-12-08", [160] * 8))
-    assert (result["from"], result["to"]) == (150, 160)
+    assert (result["from"], result["to"]) == (150, 156)
 
 
 def test_clear_loss_is_reported():
-    assert change(("2026-12-01", [150] * 6), ("2026-12-08", [140] * 8))["to"] == 140
+    assert change(("2026-12-01", [150] * 6), ("2026-12-08", [140] * 8))["to"] == 144
 
 
 def test_small_change_is_ignored():
@@ -50,3 +50,14 @@ def test_woods_and_hybrids_use_total_and_irons_use_carry():
     for club, measure, number in [("3W", "total", 210), ("QI4D", "total", 210), ("Paradym 4H", "total", 210), ("52W", "carry", 200), ("7i", "carry", 200)]:
         entry = club_yardages(shots.assign(club=club))[0]
         assert (entry["measure"], entry["number"]) == (measure, number)
+
+
+def test_average_and_range():
+    entry = club_yardages(history(("2026-12-01", [140, 150, 160, 162])))[0]
+    assert (entry["number"], entry["low"], entry["high"]) == (153, 140, 162)
+
+
+def test_safe_carry_is_reached_by_most_shots():
+    carries = [140, 150, 152, 154, 156, 158, 160, 162]
+    entry = club_yardages(history(("2026-12-01", carries)))[0]
+    assert sum(c >= entry["safe_carry"] for c in carries) >= 0.75 * len(carries)

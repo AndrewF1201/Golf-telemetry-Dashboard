@@ -10,6 +10,7 @@ import pandas as pd
 
 from backend.analytics import summarize_clubs
 from backend.flightscope import convert, is_flightscope
+from backend.goals import analyze_goal
 from backend.sessions import select_sessions, session_keys, sort_sessions
 from backend.storage import append_shots, load_shots, validate
 from backend.yardages import club_yardages
@@ -54,6 +55,20 @@ def get_telemetry(
         "clubs": clubs,
         "yardages": yardages,
     }
+
+
+@app.get("/api/goal")
+def get_goal(club: str, target: float = Query(ge=20, le=400)):
+    # Goals are judged on the full history, in the order the shots were hit
+    df = load_shots(DATA_PATH)
+    df = df.assign(
+        day=pd.to_datetime(df["date"], errors="coerce"),
+        time=pd.to_datetime(df["session_id"], format="%a %I:%M %p", errors="coerce"),
+    ).sort_values(["day", "time"], kind="stable")
+    try:
+        return analyze_goal(df, club, target)
+    except ValueError as e:
+        return JSONResponse(status_code=404, content={"error": str(e)})
 
 
 @app.post("/api/upload")

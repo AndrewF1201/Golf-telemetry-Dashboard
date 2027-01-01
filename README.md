@@ -28,6 +28,12 @@ Uploads are added to your history, and duplicate rows are skipped.
 
 Session Summary shows a number for each club: total distance for driver, woods and hybrids, carry for everything else. It suggests a change only when the newest practice day has at least 5 solid shots, the number moves 2 yards or more (3 for driver, woods and hybrids), and at least 70% of the new shots agree.
 
+## Goals and Finish Session
+
+Set a target distance per club in Session Summary to see what it would take, based on your own shots. Goals are saved in your browser.
+
+**Finish Session** shows the number to play, a safe carry for hazards and the range for each club (once it has 8 solid shots), ready to copy or download as CSV.
+
 ## Tests
 
 ```bash

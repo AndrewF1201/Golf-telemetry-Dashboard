@@ -65,6 +65,10 @@
             <small>Loft-ordered averages</small>
           </button>
 
+          <button class="nav-btn" id="btnFinish" onclick="finishSession()">
+            <strong>Finish Session</strong>
+            <small>Save your club numbers</small>
+          </button>
           <div class="nav-section-title" style="margin-top:8px;">Playback</div>
           <button class="nav-btn" id="btnPlay" onclick="toggleReplay()">
             <strong id="playTitle">Play Shot Replay <span class="kbd">P</span></strong>
@@ -169,6 +173,21 @@
   <script src="/static/api.js"></script>
   <script src="/static/charts.js"></script>
   <script src="/static/summary.js"></script>
+  <dialog id="finishDialog" aria-labelledby="finishTitle">
+    <h2 id="finishTitle">Your Club Numbers</h2>
+    <p>Yards, from your latest 20 solid shots with each club. Faded rows need more shots before you rely on them.</p>
+    <p><b>Play</b> is your average. With water or a bunker short, take the club whose <b>To clear</b> number covers it. With trouble long, take the shorter club.</p>
+    <table>
+      <thead><tr><th>Club</th><th>Play</th><th>Measure</th><th>To clear (carry)</th><th>Range</th><th>Solid shots</th></tr></thead>
+      <tbody id="finishBody"></tbody>
+    </table>
+    <div class="dialog-actions">
+      <button class="pill" onclick="copyNumbers(this)">Copy</button>
+      <button class="pill" onclick="downloadNumbers()">Download CSV</button>
+      <form method="dialog"><button class="pill">Close</button></form>
+    </div>
+  </dialog>
+  <script src="/static/goals.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

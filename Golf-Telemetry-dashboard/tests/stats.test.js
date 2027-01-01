@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { carryGaps, missStats, countInside, rankClubs, purestStrike, smashGapText } = require("../frontend/static/stats.js");
+const { carryGaps, missStats, countInside, rankClubs, purestStrike, smashGapText, numbersCsv, playText } = require("../frontend/static/stats.js");
 
 test("gaps follow the row order shown in the table", () => {
   assert.deepStrictEqual(carryGaps([{ avg_carry: 130.2 }, { avg_carry: 99.4 }, { avg_carry: 95.8 }]), [30.8, 3.6, null]);
@@ -36,4 +36,14 @@ test("purest strike needs to be near the target line", () => {
 test("smash is compared with the club's own target", () => {
   assert.strictEqual(smashGapText("P790 9i", 1.10), "1.29 (-0.19)");
   assert.strictEqual(smashGapText("MG5 48", 0.93), "1.21 est. (-0.28)");
+});
+
+test("exported numbers can't run as spreadsheet formulas", () => {
+  const csv = numbersCsv([{ club: "=SUM(A1)", number: 150, low: 144, high: 156, safe_carry: 147, measure: "carry", solid_shots: 9 }], 8);
+  assert.strictEqual(csv.split("\n")[1], '"\'=SUM(A1)","150","carry","147","144","156","9"');
+});
+
+test("no number to play until there are enough solid shots", () => {
+  assert.strictEqual(playText({ number: 180, solid_shots: 5 }, 8), "needs 3 more shots");
+  assert.strictEqual(playText({ number: 132, solid_shots: 19 }, 8), "132");
 });
