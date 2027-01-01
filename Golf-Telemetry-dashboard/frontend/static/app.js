@@ -24,6 +24,13 @@ const CLUB_IMAGES = {
   "Vokey 52": "/images/Vokey%2052%20.jpeg"
 };
 
+// Single source of truth for both button labels and Target math
+const ADJUST = {
+  wind: { none: 0, into: 5, strong: 10, down: -5 },
+  lie:  { fairway: 0, rough: 5 },
+  pin:  { front: 5, middle: 0, back: -5 }
+};
+
 const state = {
   clubs: [],
   sessions: [],
@@ -45,9 +52,24 @@ const state = {
   replayTimer: null
 };
 
-let targetWind = 0;
-let targetLie = 0;
+let targetWind = "none";
+let targetLie = "fairway";
 let targetPin = "middle";
+
+function fmtSigned(n) {
+  if (n > 0) return "+" + n;
+  if (n < 0) return "\u2212" + Math.abs(n);
+  return "0";
+}
+
+function syncAdjustLabels() {
+  document.querySelectorAll("[data-adj-label]").forEach(el => {
+    const [group, key] = el.dataset.adjLabel.split(".");
+    if (ADJUST[group] && key in ADJUST[group]) {
+      el.textContent = fmtSigned(ADJUST[group][key]);
+    }
+  });
+}
 
 // Escape CSV text before dropping it into innerHTML
 function esc(val) {
@@ -83,7 +105,6 @@ function setTab(tab) {
   if (tab === "shots") {
     document.getElementById("tableDrawer")?.classList.remove("open");
     document.getElementById("btnTable")?.classList.remove("active-pill");
-    // Wait one tick so Plotly measures the newly visible container at full width
     setTimeout(() => renderStage(), 0);
   }
   if (tab === "practice") renderSummary();
@@ -161,28 +182,25 @@ function renderTargetCaddy() {
   const out = document.getElementById("targetResult");
   if (!input || !out) return;
 
-  const raw = parseFloat(input.value) || 0;
-  const adj = targetWind + targetLie;
-  const eff = Math.max(0, Math.round(raw + adj));
+  const rangefinder = Math.max(0, Math.round(parseFloat(input.value) || 0));
+  const windLieAdj = ADJUST.wind[targetWind] + ADJUST.lie[targetLie];
+  const playsLike = Math.max(0, rangefinder + windLieAdj);
+  const pinAdj = ADJUST.pin[targetPin];
+  const aim = Math.max(0, playsLike + pinAdj);
+
+  // Hide +5 / -5 on Pin buttons inside 80 yds (they only change shot type there)
+  document.querySelectorAll(".pin-adj-num").forEach(el => {
+    el.style.display = playsLike <= 80 ? "none" : "inline";
+  });
+
   const pool = (state.yardages || []).filter(y => y.solid_shots >= MIN_SAMPLE);
 
-  const renderCard = (hitLabel, club, desc, altLabel, altText) =>
-    "<div class='tc-hit-label'>" + hitLabel + "</div>"
-    + "<div class='tc-club'>" + esc(club) + "</div>"
-    + "<div class='tc-desc'>" + desc + "</div>"
-    + (altText
-      ? "<div class='tc-alt-row'><span class='tc-alt-label'>" + altLabel + "</span><span class='tc-alt-club'>" + altText + "</span></div>"
-      : "");
-
-  // Zone 1: Short Game / Feel Zone (<= 45 yds) — no forced recommendation
-  if (eff <= 45) {
-    out.innerHTML = renderCard(
-      "Inside 45 yds",
-      "Play by feel",
-      "Chip, pitch, or flop based on lie and green room",
-      "",
-      ""
-    );
+  // Zone 1: Short Game / Feel Zone (<= 45 yds)
+  if (playsLike <= 45) {
+    out.innerHTML =
+      "<div class='tc-hit-label'>Inside 45 yds</div>"
+      + "<div class='tc-club'>Play by feel</div>"
+      + "<div class='tc-desc'>Chip, pitch, or flop based on lie and green room</div>";
     return;
   }
 
@@ -192,88 +210,61 @@ function renderTargetCaddy() {
   }
 
   const getNum = y => Number(y.number ?? y.play ?? y.avg_carry ?? 0);
-  const getSafe = y => Number(y.safe_carry ?? y.low ?? 0);
-  const adjNote = adj !== 0 ? " (plays " + eff + " yds)" : "";
 
   // Zone 2: Partial-Wedge / Pitch Zone (46–80 yds)
-  if (eff <= 80) {
+  if (playsLike <= 80) {
     const w58 = pool.find(y => /58/.test(y.club)) || { club: "MG5 58" };
     const w52 = pool.find(y => /52/.test(y.club)) || { club: "Vokey 52" };
 
-    if (targetPin === "back") {
-      out.innerHTML = renderCard(
-        "Hit" + adjNote,
-        w52.club,
-        "Smooth half swing, releases safely to back",
-        "Higher option",
-        esc(w58.club) + ", full swing"
-      );
-      return;
-    }
+    const rec = targetPin === "back"
+      ? { club: w52.club, desc: "Smooth half swing, releases safely to back", altLabel: "Higher option", alt: w58.club + ", full swing" }
+      : targetPin === "front"
+        ? { club: w58.club, desc: "High shot, stops quickly at front", altLabel: "Easier option", alt: w52.club + ", half swing" }
+        : { club: w58.club, desc: "High shot, stops quickly", altLabel: "Easier option", alt: w52.club + ", half swing" };
 
-    if (targetPin === "front") {
-      out.innerHTML = renderCard(
-        "Hit" + adjNote,
-        w58.club,
-        "High shot, stops quickly at front",
-        "Easier option",
-        esc(w52.club) + ", half swing"
-      );
-      return;
-    }
-
-    out.innerHTML = renderCard(
-      "Hit" + adjNote,
-      w58.club,
-      "High shot, stops quickly",
-      "Easier option",
-      esc(w52.club) + ", half swing"
-    );
+    out.innerHTML =
+      "<div class='tc-aim-box'><span class='tc-aim-label'>Plays like</span><span class='tc-aim-val'>" + playsLike + "</span></div>"
+      + "<div class='tc-club'>" + esc(rec.club) + "</div>"
+      + "<div class='tc-desc'>" + esc(rec.desc) + "</div>"
+      + "<div class='tc-alt-row'><span class='tc-alt-label'>" + esc(rec.altLabel) + "</span><span class='tc-alt-club'>" + esc(rec.alt) + "</span></div>";
     return;
   }
 
-  // Zone 3: Full-Swing Zone (>80 yds) — Pin shift + front-edge safety check
-  const pinShift = targetPin === "front" ? 5 : (targetPin === "back" ? -5 : 0);
-  const targetCarry = Math.max(0, eff + pinShift);
-  const frontEdge = targetPin === "front" ? eff - 6 : (targetPin === "back" ? eff - 24 : eff - 15);
-  const backEdge = targetPin === "back" ? eff + 6 : (targetPin === "front" ? eff + 24 : eff + 15);
-
+  // Zone 3: Full-Swing Zone (> 80 yds)
   const ranked = pool
-    .map(y => ({ y, diff: Math.abs(getNum(y) - targetCarry) }))
+    .map(y => ({ y, diff: Math.abs(getNum(y) - aim) }))
     .sort((a, b) => a.diff - b.diff);
 
-  let best = ranked[0].y;
-  let alt = ranked[1] ? ranked[1].y : null;
+  const best = ranked[0].y;
+  const alt = ranked[1] ? ranked[1].y : null;
+  const bestNum = getNum(best);
+  const vsPin = bestNum - playsLike;
+  const vsPinText = vsPin === 0
+    ? "Your number " + bestNum + ", right at the pin"
+    : "Your number " + bestNum + ", about " + Math.abs(vsPin) + (vsPin > 0 ? " past the pin" : " short of the pin");
 
-  // On front pins, if best club's safe carry won't clear the front edge, bump up to the next longer club
-  if (targetPin === "front" && getSafe(best) > 0 && getSafe(best) < frontEdge) {
-    const longer = pool
-      .filter(y => getNum(y) > getNum(best) && getSafe(y) >= frontEdge)
-      .sort((a, b) => getNum(a) - getNum(b))[0];
-    if (longer) {
-      alt = best;
-      best = longer;
-    }
-  }
+  const pinLabel = targetPin === "front"
+    ? "Front pin, aim long"
+    : targetPin === "back"
+      ? "Back pin, aim short"
+      : "Middle pin";
 
-  const edgeNote = targetPin === "front"
-    ? "Front edge ~" + frontEdge + " yds &bull; Safe carry " + getSafe(best) + " yds"
-    : (targetPin === "back"
-      ? "Back edge ~" + backEdge + " yds &bull; Protects against long miss"
-      : "Stock " + getNum(best) + " yds " + (best.measure || "carry") + " &bull; Safe carry " + getSafe(best) + " yds");
-
-  const totalShift = adj + pinShift;
-  const hitText = totalShift !== 0
-    ? "Hit (plays " + targetCarry + " yds)"
-    : "Hit";
-
-  out.innerHTML = renderCard(
-    hitText,
-    best.club,
-    edgeNote,
-    "Alternative",
-    alt ? esc(alt.club) + " (" + getNum(alt) + " yds)" : ""
-  );
+  out.innerHTML =
+    "<div class='tc-breakdown'>"
+      + "<div class='tc-row'><span>Rangefinder</span><span>" + rangefinder + "</span></div>"
+      + "<div class='tc-row'><span>Wind and lie</span><span>" + fmtSigned(windLieAdj) + "</span></div>"
+      + "<div class='tc-row bold'><span>Plays like</span><span>" + playsLike + "</span></div>"
+      + "<div class='tc-row'><span>" + pinLabel + "</span><span>" + fmtSigned(pinAdj) + "</span></div>"
+    + "</div>"
+    + "<div class='tc-aim-box'>"
+      + "<span class='tc-aim-label'>Aim for</span>"
+      + "<span class='tc-aim-val'>" + aim + "</span>"
+    + "</div>"
+    + "<div class='tc-club'>" + esc(best.club) + "</div>"
+    + "<div class='tc-desc'>" + esc(vsPinText) + "</div>"
+    + (alt
+      ? "<div class='tc-alt-row'><span class='tc-alt-label'>Alternative</span><span class='tc-alt-club'>" + esc(alt.club) + " (" + getNum(alt) + " yds)</span></div>"
+      : "");
 }
 
 function stepTargetYards(delta) {
@@ -400,7 +391,6 @@ function updateYardRec() {
   const out = document.getElementById("yardRecText");
   if (!inp || !out) return;
   const target = parseFloat(inp.value);
-  // Only recommend clubs with enough shots to trust the average
   const reliable = state.clubs.filter(c => c.shots >= MIN_SAMPLE);
   if (!target || !reliable.length) {
     out.textContent = "yd";
@@ -491,7 +481,6 @@ function showStrike(club, smash, apex, descent, apexEst, descentEst) {
   if (mas) mas.textContent = "Descent: " + descent + "\u00b0" + (descentEst ? " est." : "");
 }
 
-// Jump from a Bag card or progress row straight to that club's 2D dispersion map
 async function openClubMap(club) {
   if (!state.clubs.some(c => c.club === club)) {
     const sel = document.getElementById("sessionSelect");
@@ -633,7 +622,7 @@ document.querySelectorAll(".wind-chips [data-wind]").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".wind-chips .tc-opt").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    targetWind = parseInt(btn.dataset.wind, 10) || 0;
+    targetWind = btn.dataset.wind;
     renderTargetCaddy();
   });
 });
@@ -642,7 +631,7 @@ document.querySelectorAll(".lie-chips [data-lie]").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".lie-chips .tc-opt").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    targetLie = parseInt(btn.dataset.lie, 10) || 0;
+    targetLie = btn.dataset.lie;
     renderTargetCaddy();
   });
 });
@@ -680,4 +669,5 @@ document.addEventListener("keydown", e => {
   else if (e.key.toLowerCase() === "p") toggleReplay();
 });
 
+syncAdjustLabels();
 loadData(true);
