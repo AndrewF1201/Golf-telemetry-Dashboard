@@ -153,15 +153,29 @@
         <div class="m-card target-input-card">
           <div class="m-label">Target Yardage</div>
           <div class="target-row">
-            <input id="targetYardsInput" type="number" inputmode="numeric" min="20" max="350" value="154" aria-label="Yards to target" />
+            <input id="targetYardsInput" type="number" inputmode="numeric" min="5" max="350" value="65" aria-label="Yards to target" />
             <span class="target-unit">yds</span>
           </div>
-          <div class="target-chips" role="group" aria-label="Conditions">
-            <button class="pill active-pill" type="button" data-adj="0">Stock</button>
-            <button class="pill" type="button" data-adj="5">+5 Into</button>
-            <button class="pill" type="button" data-adj="10">+10 Strong</button>
-            <button class="pill" type="button" data-adj="-5">-5 Down</button>
-            <button class="pill" type="button" data-adj="5">Rough +5</button>
+          <p class="target-hint">Enter your rangefinder number (slope on or off), then tap an adjustment below if needed:</p>
+
+          <div class="target-section">
+            <div class="target-sublabel">Conditions <span class="target-effect">Adds/subtracts yards to your target</span></div>
+            <div class="target-chips" role="group" aria-label="Conditions">
+              <button class="pill active-pill" type="button" data-adj="0">Stock (0)</button>
+              <button class="pill" type="button" data-adj="5">Into wind (+5)</button>
+              <button class="pill" type="button" data-adj="10">Strong wind (+10)</button>
+              <button class="pill" type="button" data-adj="-5">Downwind (-5)</button>
+              <button class="pill" type="button" data-adj="5">Rough (+5)</button>
+            </div>
+          </div>
+
+          <div class="target-section">
+            <div class="target-sublabel">Pin Location <span class="target-effect">Active inside 80 yds &bull; 58&deg; high vs. 52&deg; 1/2 shot</span></div>
+            <div class="pin-chips" role="group" aria-label="Pin location">
+              <button class="pill" type="button" data-pin="front">Front</button>
+              <button class="pill active-pill" type="button" data-pin="middle">Middle</button>
+              <button class="pill" type="button" data-pin="back">Back</button>
+            </div>
           </div>
         </div>
         <div id="targetResult"></div>
