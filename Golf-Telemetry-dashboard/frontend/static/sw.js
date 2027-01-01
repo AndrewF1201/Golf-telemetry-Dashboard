@@ -9,7 +9,7 @@ const APP_ASSETS = [
   "/static/goals.js",
   "/static/app.js",
   "/static/manifest.json",
-  "/static/fonts/BLACKOPS2.ttf",
+  ""/static/BLACKOPS2.ttf",",
   "/images/gtee-icon.svg"
 ];
 
