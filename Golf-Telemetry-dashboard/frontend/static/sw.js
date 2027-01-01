@@ -1,4 +1,4 @@
-const CACHE_NAME = "gtee-v1";
+const CACHE_NAME = "gtee-v2";
 const APP_ASSETS = [
   "/",
   "/static/styles.css",
@@ -9,6 +9,7 @@ const APP_ASSETS = [
   "/static/goals.js",
   "/static/app.js",
   "/static/manifest.json",
+  "/static/fonts/BLACKOPS2.ttf",
   "/images/gtee-icon.svg"
 ];
 
