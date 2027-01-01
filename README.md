@@ -24,6 +24,10 @@ Optional columns `apex_ft` and `descent_deg` are used when present. Otherwise bo
 
 Uploads are added to your history, and duplicate rows are skipped.
 
+## Club numbers
+
+Session Summary shows a carry number for each club. It suggests a change only when the newest practice day has at least 5 solid shots, the number moves 4 yards or more, and at least 70% of the new shots agree.
+
 ## Tests
 
 ```bash

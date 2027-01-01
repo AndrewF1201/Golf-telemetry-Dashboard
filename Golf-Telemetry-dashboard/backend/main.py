@@ -12,6 +12,7 @@ from backend.analytics import summarize_clubs
 from backend.flightscope import convert, is_flightscope
 from backend.sessions import select_sessions, session_keys, sort_sessions
 from backend.storage import append_shots, load_shots, validate
+from backend.yardages import club_yardages
 
 app = FastAPI(title="Golf Telemetry Range Studio")
 
@@ -37,6 +38,7 @@ def get_telemetry(
 ):
     df = load_shots(DATA_PATH)
     sessions = sort_sessions(df)
+    yardages = club_yardages(df)
 
     if session != "ALL":
         df = df[session_keys(df).isin(select_sessions(sessions, session))]
@@ -50,6 +52,7 @@ def get_telemetry(
         "total_shots": sum(c["shots"] for c in clubs),
         "demo_mode": DEMO_MODE,
         "clubs": clubs,
+        "yardages": yardages,
     }
 
 
