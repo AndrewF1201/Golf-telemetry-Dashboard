@@ -1,6 +1,6 @@
 @font-face {
   font-family: "BO2";
-  src: url("/static/fonts/BLACKOPS2.ttf") format("truetype");
+  src: url("/static/BLACKOPS2.ttf") format("truetype");
   font-weight: 400 800;
   font-display: swap;
 }
