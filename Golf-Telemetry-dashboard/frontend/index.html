@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=6" />
+  <link rel="stylesheet" href="/static/styles.css?v=7" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
 </head>
 <body>
@@ -48,7 +48,7 @@
         <div id="numbersGrid"></div>
         <div class="numbers-footer">
           <div class="footer-hint">Tap a club to see its shots</div>
-          <button id="finishSessionBtn" class="finish-btn" type="button" onclick="document.getElementById('finishDialog').showModal()">Finish session</button>
+          <button id="finishSessionBtn" class="finish-btn" type="button" onclick="finishSession()">Finish session</button>
         </div>
       </div>
     </section>
@@ -64,20 +64,16 @@
           <div class="club-pill compare">
             <select id="compareSelect" aria-label="Compare club"></select>
           </div>
-          <button id="btn3D" class="pill active-pill" type="button" onclick="setViewMode('3D')">3D</button>
-          <button id="btn2D" class="pill" type="button" onclick="setViewMode('2D')">2D</button>
         </div>
         <div class="bar-group">
+          <button id="btn3D" class="pill active-pill" type="button" onclick="setViewMode('3D')">3D</button>
+          <button id="btn2D" class="pill" type="button" onclick="setViewMode('2D')">2D</button>
           <select id="corridorSelect" class="pill" aria-label="Fairway size">
-            <option value="0">Fairway Size: Off</option>
-            <option value="15">Fairway Size: ±15y</option>
-            <option value="20" selected>Fairway Size: ±20y</option>
-            <option value="25">Fairway Size: ±25y</option>
+            <option value="0">Fairway off</option>
+            <option value="15">Fairway ±15y</option>
+            <option value="20" selected>Fairway ±20y</option>
+            <option value="25">Fairway ±25y</option>
           </select>
-          <div class="yard-box">
-            <input id="targetYardInput" type="number" inputmode="numeric" placeholder="150" oninput="updateYardRec()" />
-            <span id="yardRecText" class="yard-rec">yd</span>
-          </div>
           <button id="btnTable" class="pill" type="button" onclick="toggleDrawer()">Gapping</button>
         </div>
       </div>
@@ -195,10 +191,16 @@
     </section>
   </div>
 
-  <dialog id="finishDialog">
-    <h3 style="margin-top:0;">Finish Session</h3>
-    <div id="finishDialogBody"></div>
+  <dialog id="finishDialog" aria-labelledby="finishTitle">
+    <h3 id="finishTitle" style="margin:0 0 4px;">Your club numbers</h3>
+    <p class="finish-note">Yards, from your latest 20 solid shots with each club.</p>
+    <table>
+      <thead><tr><th>Club</th><th>Play</th><th>Safe carry</th><th>Range</th></tr></thead>
+      <tbody id="finishBody"></tbody>
+    </table>
     <div class="dialog-actions">
+      <button class="pill" type="button" onclick="copyNumbers(this)">Copy</button>
+      <button class="pill" type="button" onclick="downloadNumbers()">Download CSV</button>
       <button class="pill" type="button" onclick="document.getElementById('finishDialog').close()">Close</button>
     </div>
   </dialog>
@@ -208,7 +210,7 @@
   <script src="/static/charts.js"></script>
   <script src="/static/goals.js"></script>
   <script src="/static/summary.js"></script>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/static/sw.js").catch(() => {});

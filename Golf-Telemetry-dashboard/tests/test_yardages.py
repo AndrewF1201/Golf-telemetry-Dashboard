@@ -1,12 +1,12 @@
 import pandas as pd
 
-from backend.yardages import club_yardages
+from backend.yardages import _miss, club_yardages
 
 
 def history(*days):
     """history(("2026-12-01", [150] * 6), ...) -> shot rows for one club."""
     return pd.DataFrame([
-        {"date": date, "session_id": "Tue 9:00 AM", "club": "7i", "carry_yds": carry, "total_yds": carry + 10}
+        {"date": date, "session_id": "Tue 9:00 AM", "club": "7i", "carry_yds": carry, "total_yds": carry + 10, "offline_yds": 0}
         for date, carries in days for carry in carries
     ])
 
@@ -61,3 +61,13 @@ def test_safe_carry_is_reached_by_most_shots():
     carries = [140, 150, 152, 154, 156, 158, 160, 162]
     entry = club_yardages(history(("2026-12-01", carries)))[0]
     assert sum(c >= entry["safe_carry"] for c in carries) >= 0.75 * len(carries)
+
+
+def test_miss_side_needs_a_clear_pattern():
+    def shots(offline):
+        return pd.DataFrame({"offline_yds": offline})
+
+    assert _miss(shots([8, 10, 12, -2, 9])) == {"side": "right", "yards": 9}
+    assert _miss(shots([-7, -9, -6, 1, -8])) == {"side": "left", "yards": 7}
+    assert _miss(shots([2, -3, 4, 1, -1])) is None
+    assert _miss(shots([20, 22, -18, -25])) is None

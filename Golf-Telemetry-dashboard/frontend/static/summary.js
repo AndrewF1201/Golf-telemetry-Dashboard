@@ -68,22 +68,18 @@ function renderTrendSVG() {
   return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:6px;'><polyline fill='none' stroke='#22c55e' stroke-width='2.5' points='" + pts + "' /></svg>";
 }
 
-function yardageHTML() {
-  const changes = state.yardages.filter(y => y.change);
-  const advice = changes.map(y => {
+// This week's suggested number changes. The numbers themselves live on the Bag tab.
+function adviceHTML() {
+  const advice = state.yardages.filter(y => y.change).map(y => {
     const c = y.change;
     const up = c.to > c.from;
     return "<li style='margin-bottom:6px;'>Change your club number for <b>" + esc(y.club) + "</b> to <b>" + c.to + " yds " + y.measure + "</b> this week. It has gone <b>"
       + (up ? "up " : "down ") + Math.abs(c.to - c.from) + " yds</b> from " + c.from + " (" + c.shots + " solid shots on " + esc(c.date) + ").</li>";
   }).join("");
-  const numbers = state.yardages.map(y => "<div style='padding:6px 10px; border:1px solid rgba(255,255,255,0.1); border-radius:10px;"
-    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + playText(y, MIN_SAMPLE) + "</b>" + (y.solid_shots < MIN_SAMPLE ? "" : " " + y.measure + " (" + y.low + " - " + y.high + ")") + "</div>").join("");
-
-  return "<div class='m-card' style='margin-bottom:14px;'><div class='m-label'>Your Club Numbers (yds)</div>"
-    + (advice ? "<ul style='margin:8px 0; padding-left:18px; font-size:14px; color:#e6efe8;'>" + advice + "</ul>"
-      : "<p style='margin:8px 0; font-size:14px; color:#e6efe8;'>No number changes this week.</p>")
-    + "<div style='display:flex; flex-wrap:wrap; gap:8px; font-size:13px; color:#e6efe8;'>" + numbers + "</div>"
-    + "<div class='m-sub' style='margin-top:8px;'>All sessions, mishits removed. Faded clubs need " + MIN_SAMPLE + " solid shots before they get a number.</div></div>";
+  return "<div class='m-card' style='margin-bottom:14px;'><div class='m-label'>This week</div>"
+    + (advice ? "<ul style='margin:8px 0 0; padding-left:18px; font-size:14px; color:#e6efe8;'>" + advice + "</ul>"
+      : "<p style='margin:8px 0 0; font-size:14px; color:#e6efe8;'>No number changes this week.</p>")
+    + "</div>";
 }
 
 function spotlightHTML(biggestMiss, missDir) {
@@ -115,7 +111,7 @@ function renderSummary() {
   const { biggestMiss, missDir, leftPct, rightPct } = missStats(allShots);
 
   const cw = state.corridorWidth;
-  let hitCard = "<div class='m-val' style='font-size:20px;'>Off</div><div class='m-sub'>Set Fairway Size to score</div>";
+  let hitCard = "<div class='m-val' style='font-size:20px;'>Off</div><div class='m-sub'>Pick a fairway width on Shots to score</div>";
   if (cw > 0) {
     const hits = countInside(allShots, cw);
     hitCard = "<div class='m-val'>" + Math.round((hits / allShots.length) * 100) + "%</div><div class='m-sub'>" + hits + "/" + allShots.length + " inside &plusmn;" + cw + "y</div>";
@@ -129,6 +125,7 @@ function renderSummary() {
     const e = history[name];
     if (e.length >= 2) {
       const prev = e[e.length - 2], last = e[e.length - 1];
+      if (Math.min(prev.shots, last.shots) < 5) return;
       if (prev.avg_carry != null && last.avg_carry != null && (prev.avg_carry - last.avg_carry) > 5) {
         const drop = (prev.avg_carry - last.avg_carry).toFixed(1);
         tips.push("<span style='color:#ef4444; font-weight:700;'>Red Flag &mdash; " + esc(name) + ":</span> lost <b>" + drop + " yds</b>. Check strike/smash factor on 10 slow-to-full swings.");
@@ -149,21 +146,18 @@ function renderSummary() {
 
   const sid = { ALL: "All Sessions", LAST3: "Last 3 Sessions", LAST30D: "Last 30 Days" }[state.activeSession] || state.activeSession;
   container.innerHTML =
-    "<h3 class='section-kicker'>Session Summary</h3>"
-    + "<div style='display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:14px;'>"
+    "<h3 class='section-kicker'>Practice Plan</h3>"
+    + adviceHTML()
+    + "<div class='m-card' style='margin-bottom:14px;'><div class='m-label'>What to Work On Next Time</div><ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>" + tips.map(t => "<li style='margin-bottom:6px;'>" + t + "</li>").join("") + "</ul></div>"
+    + "<div class='stat-grid'>"
     + "<div class='m-card'><div class='m-label'>Session</div><div class='m-val' style='font-size:20px;'>" + esc(sid) + "</div><div class='m-sub'>" + allShots.length + " shots &bull; FlightScope Mevo+</div></div>"
     + "<div class='m-card'><div class='m-label'>Fairway Hit %</div>" + hitCard + "</div>"
     + "<div class='m-card'><div class='m-label'>Miss Split</div><div class='m-val'>" + leftPct + "% / " + rightPct + "%</div><div class='m-sub'>Left vs. Right (&gt;2y off)</div></div>"
     + "<div class='m-card'><div class='m-label'>Biggest Miss</div><div class='m-val'>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + "y " + missDir[0] + "</div><div class='m-sub'>" + esc(biggestMiss.club) + " (" + biggestMiss.carry_yds + "y)</div></div>"
     + "</div>"
-    + yardageHTML()
     + spotlightHTML(biggestMiss, missDir)
+    + goalsHTML()
     + "<div class='m-card' style='margin-top:12px;'><div class='m-label'>Progress Per Club Over Time</div>" + renderClubProgressHTML() + "</div>"
-    + "<h3 class='section-kicker' style='margin-top:24px;'>Practice Plan</h3>"
-    + "<div style='display:grid; grid-template-columns:1.4fr 1fr; gap:12px;'>"
-    + "<div class='m-card'><div class='m-label'>What to Work On Next Time</div><ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>" + tips.map(t => "<li style='margin-bottom:6px;'>" + t + "</li>").join("") + "</ul></div>"
-    + "<div class='m-card'><div class='m-label'>Avg Offline % of Carry</div><div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>" + renderTrendSVG() + "</div>"
-    + "</div>"
-    + goalsHTML();
+    + "<div class='m-card' style='margin-top:12px;'><div class='m-label'>Avg Offline % of Carry</div><div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>" + renderTrendSVG() + "</div>";
   renderGoals();
 }

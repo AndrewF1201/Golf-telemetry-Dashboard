@@ -6,7 +6,7 @@ A FastAPI and Plotly.js dashboard for FlightScope Mevo+ launch monitor CSVs: 3D 
 
 ```bash
 cd Golf-Telemetry-dashboard
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 uvicorn backend.main:app --reload
 ```
 
@@ -24,15 +24,16 @@ Optional columns `apex_ft` and `descent_deg` are used when present. Otherwise bo
 
 Uploads are added to your history, and duplicate rows are skipped.
 
-## Club numbers
+## The four tabs
 
-Session Summary shows a number for each club: total distance for driver, woods and hybrids, carry for everything else. It suggests a change only when the newest practice day has at least 5 solid shots, the number moves 2 yards or more (3 for driver, woods and hybrids), and at least 70% of the new shots agree.
+- **Bag:** the number to play with each club. Driver, woods and hybrids use total distance; everything else uses carry. A club needs 8 solid shots first. **Finish session** lists them all to copy or download as CSV.
+- **Shots:** 3D flight tracer, 2D dispersion map and the gapping table.
+- **Practice:** this week's number changes, what to work on, distance goals (saved in your browser) and progress over time.
+- **Target:** enter the yards to the pin, then wind, lie and pin position, to get a club. It also says which side that club usually finishes, so you know where to start it.
 
-## Goals and Finish Session
+A number change is suggested only when the newest practice day has at least 5 solid shots, the number moves 2 yards or more (3 for driver, woods and hybrids), and at least 70% of the new shots agree.
 
-Set a target distance per club in Session Summary to see what it would take, based on your own shots. Goals are saved in your browser.
-
-**Finish Session** shows the number to play, a safe carry for hazards and the range for each club (once it has 8 solid shots), ready to copy or download as CSV.
+A left or right tendency is shown only when recent solid shots typically finish 5 yards or more off line and at least 60% finish on that side.
 
 ## Tests
 

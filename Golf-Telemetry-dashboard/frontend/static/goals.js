@@ -54,12 +54,17 @@ function handleGoalClick(e) {
 
 function finishSession() {
   if (!state.yardages.length) return;
-  document.getElementById("finishBody").innerHTML = state.yardages.map(y =>
-    "<tr" + (y.solid_shots < MIN_SAMPLE ? " style='opacity:0.55;'" : "") + "><td>" + esc(y.club) + "</td>"
-    + "<td><b>" + playText(y, MIN_SAMPLE) + "</b></td><td>" + y.measure + "</td><td>" + (y.solid_shots < MIN_SAMPLE ? "—" : y.safe_carry)
-    + "</td><td class='nowrap'>" + y.low + " - " + y.high + "</td><td>" + y.solid_shots + "</td></tr>"
-  ).join("");
-  document.getElementById("finishDialog").showModal();
+  document.getElementById("finishBody").innerHTML = state.yardages.map(y => {
+    const name = "<td>" + esc(y.club) + "</td>";
+    if (y.solid_shots < MIN_SAMPLE) return "<tr class='waiting'>" + name + "<td colspan='3'>" + playText(y, MIN_SAMPLE) + "</td></tr>";
+    return "<tr>" + name + "<td><b>" + y.number + "</b> <small>" + y.measure + "</small></td><td>" + y.safe_carry
+      + "</td><td class='nowrap'>" + y.low + "\u2013" + y.high + "</td></tr>";
+  }).join("");
+  const button = document.querySelector("#finishDialog .dialog-actions button");
+  button.textContent = "Copy";
+  const dialog = document.getElementById("finishDialog");
+  dialog.showModal();
+  dialog.scrollTop = 0; // focusing the first button would otherwise scroll past the title
 }
 
 function downloadNumbers() {
