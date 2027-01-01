@@ -16,10 +16,40 @@
   <div class="app">
     <header class="top-bar">
       <nav class="tab-nav" aria-label="Primary">
-        <button id="tabNumbers" class="tab-btn active" type="button" onclick="setTab('numbers')">Bag</button>
-        <button id="tabShots" class="tab-btn" type="button" onclick="setTab('shots')">Shots</button>
-        <button id="tabPractice" class="tab-btn" type="button" onclick="setTab('practice')">Practice</button>
-        <button id="tabTarget" class="tab-btn" type="button" onclick="setTab('target')">Target</button>
+        <button id="tabNumbers" class="tab-btn active" type="button" onclick="setTab('numbers')">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6l1 18H8L9 3z"/>
+            <path d="M6 10h12"/>
+            <path d="M8 14h8"/>
+          </svg>
+          <span>Bag</span>
+        </button>
+
+        <button id="tabShots" class="tab-btn" type="button" onclick="setTab('shots')">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18c4-10 10-14 18-10"/>
+            <circle cx="20" cy="8" r="2"/>
+            <path d="M3 18h18"/>
+          </svg>
+          <span>Shots</span>
+        </button>
+
+        <button id="tabPractice" class="tab-btn" type="button" onclick="setTab('practice')">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+          <span>Practice</span>
+        </button>
+
+        <button id="tabTarget" class="tab-btn" type="button" onclick="setTab('target')">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="5"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+          <span>Target</span>
+        </button>
       </nav>
       <div class="bar-group">
         <select id="sessionSelect" class="pill" aria-label="Session"></select>
@@ -48,7 +78,7 @@
         <div id="numbersGrid"></div>
         <div class="numbers-footer">
           <div class="footer-hint">Tap a club to see its shots</div>
-          <button id="finishSessionBtn" class="finish-btn" type="button" onclick="finishSession()">Finish session</button>
+          <button id="finishSessionBtn" class="finish-btn" type="button" onclick="document.getElementById('finishDialog').showModal()">Finish session</button>
         </div>
       </div>
     </section>
@@ -64,16 +94,20 @@
           <div class="club-pill compare">
             <select id="compareSelect" aria-label="Compare club"></select>
           </div>
-        </div>
-        <div class="bar-group">
           <button id="btn3D" class="pill active-pill" type="button" onclick="setViewMode('3D')">3D</button>
           <button id="btn2D" class="pill" type="button" onclick="setViewMode('2D')">2D</button>
+        </div>
+        <div class="bar-group">
           <select id="corridorSelect" class="pill" aria-label="Fairway size">
-            <option value="0">Fairway off</option>
-            <option value="15">Fairway ±15y</option>
-            <option value="20" selected>Fairway ±20y</option>
-            <option value="25">Fairway ±25y</option>
+            <option value="0">Fairway Size: Off</option>
+            <option value="15">Fairway Size: ±15y</option>
+            <option value="20" selected>Fairway Size: ±20y</option>
+            <option value="25">Fairway Size: ±25y</option>
           </select>
+          <div class="yard-box">
+            <input id="targetYardInput" type="number" inputmode="numeric" placeholder="150" oninput="updateYardRec()" />
+            <span id="yardRecText" class="yard-rec">yd</span>
+          </div>
           <button id="btnTable" class="pill" type="button" onclick="toggleDrawer()">Gapping</button>
         </div>
       </div>
@@ -155,9 +189,9 @@
             </div>
             <button id="targetPlusBtn" class="tc-step-btn" type="button" aria-label="Increase yardage">+</button>
           </div>
+          <div class="tc-divider"></div>
+          <div id="targetResult" class="tc-result"></div>
         </div>
-
-        <div id="targetResult" class="tc-card tc-result" aria-live="polite"></div>
 
         <div class="tc-card tc-controls">
           <div class="tc-group">
@@ -191,16 +225,10 @@
     </section>
   </div>
 
-  <dialog id="finishDialog" aria-labelledby="finishTitle">
-    <h3 id="finishTitle" style="margin:0 0 4px;">Your club numbers</h3>
-    <p class="finish-note">Yards, from your latest 20 solid shots with each club.</p>
-    <table>
-      <thead><tr><th>Club</th><th>Play</th><th>Safe carry</th><th>Range</th></tr></thead>
-      <tbody id="finishBody"></tbody>
-    </table>
+  <dialog id="finishDialog">
+    <h3 style="margin-top:0;">Finish Session</h3>
+    <div id="finishDialogBody"></div>
     <div class="dialog-actions">
-      <button class="pill" type="button" onclick="copyNumbers(this)">Copy</button>
-      <button class="pill" type="button" onclick="downloadNumbers()">Download CSV</button>
       <button class="pill" type="button" onclick="document.getElementById('finishDialog').close()">Close</button>
     </div>
   </dialog>
