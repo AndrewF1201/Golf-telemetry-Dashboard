@@ -39,11 +39,12 @@ def get_telemetry(
 ):
     df = load_shots(DATA_PATH)
     sessions = sort_sessions(df)
-    yardages = club_yardages(df)
 
     if session != "ALL":
         df = df[session_keys(df).isin(select_sessions(sessions, session))]
 
+    # Compute yardages AFTER filtering so My numbers matches the selected session
+    yardages = club_yardages(df)
     clubs = summarize_clubs(df, filter_outliers=filter_outliers)
 
     return {
