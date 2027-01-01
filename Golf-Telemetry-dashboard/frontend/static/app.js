@@ -244,9 +244,9 @@ function renderTargetCaddy() {
     : "Your number " + bestNum + ", about " + Math.abs(vsPin) + (vsPin > 0 ? " past the pin" : " short of the pin");
 
   const pinLabel = targetPin === "front"
-    ? "Front pin, aim long"
+    ? "Front pin, play long"
     : targetPin === "back"
-      ? "Back pin, aim short"
+      ? "Back pin, play short"
       : "Middle pin";
 
   out.innerHTML =
@@ -257,7 +257,7 @@ function renderTargetCaddy() {
       + "<div class='tc-row'><span>" + pinLabel + "</span><span>" + fmtSigned(pinAdj) + "</span></div>"
     + "</div>"
     + "<div class='tc-aim-box'>"
-      + "<span class='tc-aim-label'>Aim for</span>"
+      + "<span class='tc-aim-label'>Target</span>"
       + "<span class='tc-aim-val'>" + aim + "</span>"
     + "</div>"
     + "<div class='tc-club'>" + esc(best.club) + "</div>"
