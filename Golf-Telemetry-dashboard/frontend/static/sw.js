@@ -1,4 +1,4 @@
-const CACHE_NAME = "gtee-v3";
+const CACHE_NAME = "gtee-v4";
 const APP_ASSETS = [
   "/",
   "/static/styles.css",
@@ -8,9 +8,7 @@ const APP_ASSETS = [
   "/static/summary.js",
   "/static/goals.js",
   "/static/app.js",
-  "/static/manifest.json",
-  "/static/BLACKOPS2.ttf",
-  "/images/gtee-icon.svg"
+  "/static/manifest.json"
 ];
 
 self.addEventListener("install", event => {
