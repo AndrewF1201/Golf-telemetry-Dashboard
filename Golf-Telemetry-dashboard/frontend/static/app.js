@@ -35,6 +35,7 @@ const state = {
   viewMode: "3D",
   activeShotIndex: -1,
   corridorWidth: 20,
+  yardages: [],
   spotlight: "worst",
   lastOutliers: null,
   demoMode: false,
@@ -214,6 +215,7 @@ async function loadData(isInitial) {
 
   const data = await fetchTelemetry(sessionVal, outliers);
   state.clubs = sortClubsByLoft(data.clubs);
+  state.yardages = sortClubsByLoft(data.yardages);
   state.activeShotIndex = -1;
   document.getElementById("shotTotalLabel").textContent = data.total_shots + " Shots";
 
@@ -377,7 +379,10 @@ document.getElementById("compareSelect").addEventListener("change", e => {
 
 document.getElementById("csvUpload").addEventListener("change", async e => {
   if (!e.target.files.length) return;
-  const { ok, body } = await uploadCsv(e.target.files[0]);
+  const result = await uploadCsv(e.target.files[0]);
+  e.target.value = ""; // lets the same file be picked again
+  if (!result) return;
+  const { ok, body } = result;
   if (ok) {
     alert("Added " + body.added + " new shots (skipped " + body.skipped_duplicates + " duplicates).");
     loadData(true);
