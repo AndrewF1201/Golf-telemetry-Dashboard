@@ -39,6 +39,6 @@ test("smash is compared with the club's own target", () => {
 });
 
 test("exported numbers can't run as spreadsheet formulas", () => {
-  const csv = numbersCsv([{ club: "=SUM(A1)", number: 150, measure: "carry", carry: 150, total: 158, solid_shots: 9 }], 8);
-  assert.strictEqual(csv.split("\n")[1], '"\'=SUM(A1)","150","carry","150","158","9","good"');
+  const csv = numbersCsv([{ club: "=SUM(A1)", number: 150, low: 144, high: 156, measure: "carry", solid_shots: 9 }], 8);
+  assert.strictEqual(csv.split("\n")[1], '"\'=SUM(A1)","150","144","156","carry","9","good"');
 });

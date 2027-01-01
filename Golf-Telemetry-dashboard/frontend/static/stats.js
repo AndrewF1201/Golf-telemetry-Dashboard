@@ -86,8 +86,8 @@ function numbersCsv(yardages, minSample) {
     const text = String(value).replace(/^[=+\-@]/, "'$&");
     return '"' + text.replace(/"/g, '""') + '"';
   };
-  const rows = yardages.map(y => [y.club, y.number, y.measure, y.carry, y.total, y.solid_shots, y.solid_shots >= minSample ? "good" : "low"]);
-  return [["Club", "Distance", "Measure", "Carry", "Total", "Solid shots", "Confidence"], ...rows]
+  const rows = yardages.map(y => [y.club, y.number, y.low, y.high, y.measure, y.solid_shots, y.solid_shots >= minSample ? "good" : "low"]);
+  return [["Club", "Average", "Lowest", "Farthest", "Measure", "Solid shots", "Confidence"], ...rows]
     .map(row => row.map(cell).join(",")).join("\n") + "\n";
 }
 

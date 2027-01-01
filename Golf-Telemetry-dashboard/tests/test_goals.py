@@ -25,7 +25,7 @@ def test_goal_already_met():
 def test_gap_is_explained_by_strike_and_speed():
     result = analyze_goal(shots(), "7i", 180)
     text = " ".join(result["tips"])
-    assert (result["current"], result["gap"], result["measure"]) == (150, 30, "carry")
+    assert (result["current"], result["gap"], result["measure"]) == (152, 28, "carry")
     assert "Strike" in text and "Speed" in text and "long-term" in text
 
 

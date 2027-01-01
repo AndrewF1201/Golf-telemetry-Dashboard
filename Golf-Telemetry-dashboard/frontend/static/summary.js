@@ -61,7 +61,7 @@ function yardageHTML() {
       + (up ? "up " : "down ") + Math.abs(c.to - c.from) + " yds</b> from " + c.from + " (" + c.shots + " solid shots on " + esc(c.date) + ").</li>";
   }).join("");
   const numbers = state.yardages.map(y => "<div style='padding:6px 10px; border:1px solid rgba(255,255,255,0.1); border-radius:10px;"
-    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + y.number + "</b> " + y.measure + "</div>").join("");
+    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + y.number + "</b> (" + y.low + " - " + y.high + ") " + y.measure + "</div>").join("");
 
   return "<div class='m-card' style='margin-bottom:14px;'><div class='m-label'>Your Club Numbers (yds)</div>"
     + (advice ? "<ul style='margin:8px 0; padding-left:18px; font-size:14px; color:#e6efe8;'>" + advice + "</ul>"

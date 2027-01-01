@@ -16,7 +16,7 @@ def analyze_goal(df: pd.DataFrame, club: str, target: float) -> dict:
     column = distance_column(club, shots)
     measure = column.removesuffix("_yds")
     solid = solid_shots(shots)
-    current = int(round(solid[column].tail(RECENT_SHOTS).median()))
+    current = int(round(solid[column].tail(RECENT_SHOTS).mean()))
     gap = int(round(target - current))
     reached = int((solid[column] >= target).sum())
     result = {"club": club, "target": target, "current": current, "gap": gap, "measure": measure, "tips": []}

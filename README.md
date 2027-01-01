@@ -32,7 +32,7 @@ Session Summary shows a number for each club: total distance for driver, woods a
 
 Set a target distance per club in Session Summary to see what it would take, based on your own shots. Goals are saved in your browser.
 
-**Finish Session** shows every club number, ready to copy or download as CSV.
+**Finish Session** shows each club's average and range, ready to copy or download as CSV.
 
 ## Tests
 
