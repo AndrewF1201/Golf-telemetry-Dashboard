@@ -29,21 +29,17 @@ function render3D(shots, maxCarry) {
   traces.push({ type: "scatter3d", mode: "markers", x: [0], y: [2], z: [0.35], marker: { color: "#fff", size: 6 }, showlegend: false, hoverinfo: "skip" });
   traces.push({ type: "scatter3d", mode: "lines", x: [0, 0], y: [2, maxCarry], z: [0.1, 0.1], line: { color: "rgba(255,255,255,0.4)", width: 2 }, showlegend: false, hoverinfo: "skip" });
 
+  // Yard markers: a faint line across the fairway, with the number off to the side, clear of the shots
+  const widest = Math.max(state.corridorWidth, ...shots.map(s => Math.abs(s.offline_yds)));
+  const edge = Math.min(62, widest + 9);
+  const narrow = window.innerWidth <= 680;
   const labelX = [], labelY = [], labelZ = [], labelTxt = [];
-  [50, 75, 100, 125, 150, 175, 200, 225, 250, 300].filter(d => d <= maxCarry).forEach(dist => {
-    const radius = dist <= 100 ? 6.5 : 8.5;
-    const alpha = dist <= 100 ? 0.95 : (dist <= 200 ? 0.65 : 0.38);
-    const rx = [], ry = [], rz = [];
-    for (let a = 0; a <= 360; a += 15) {
-      const rad = (a * Math.PI) / 180;
-      rx.push(Math.cos(rad) * radius);
-      ry.push(dist + Math.sin(rad) * radius);
-      rz.push(0.18);
-    }
-    traces.push({ type: "scatter3d", mode: "lines", x: rx, y: ry, z: rz, line: { color: "rgba(255,255,255," + alpha + ")", width: dist <= 100 ? 4 : 2.8 }, showlegend: false, hoverinfo: "skip" });
-    labelX.push(0); labelY.push(dist); labelZ.push(dist <= 100 ? 2.2 : 2.6); labelTxt.push("<b>" + dist + "</b>");
+  // Far markers bunch together in perspective, so only every 50 yards past 150
+  (narrow ? [50, 100, 150, 200, 300] : [50, 75, 100, 125, 150, 200, 250, 300]).filter(d => d <= maxCarry).forEach(dist => {
+    traces.push({ type: "scatter3d", mode: "lines", x: [-edge + 4, edge - 4], y: [dist, dist], z: [0.12, 0.12], line: { color: "rgba(255,255,255,0.22)", width: 1.5 }, showlegend: false, hoverinfo: "skip" });
+    [-edge, edge].forEach(x => { labelX.push(x); labelY.push(dist); labelZ.push(0.9); labelTxt.push("<b>" + dist + "</b>"); });
   });
-  traces.push({ type: "scatter3d", mode: "text", x: labelX, y: labelY, z: labelZ, text: labelTxt, textfont: { family: "Barlow Condensed, sans-serif", size: 18, color: "#fff" }, showlegend: false, hoverinfo: "skip" });
+  traces.push({ type: "scatter3d", mode: "text", textposition: "middle center", x: labelX, y: labelY, z: labelZ, text: labelTxt, textfont: { family: "Teko, sans-serif", size: narrow ? 16 : 20, color: "#fff" }, showlegend: false, hoverinfo: "skip" });
 
   shots.forEach((s, idx) => {
     const isSel = state.activeShotIndex === idx;
