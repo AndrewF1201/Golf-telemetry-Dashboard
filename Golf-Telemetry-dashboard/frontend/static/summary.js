@@ -18,12 +18,13 @@ function miniChartSVG(entries) {
 }
 
 function renderClubProgressHTML() {
+  const legend = "<div style='font-size:11px; color:var(--muted); margin:4px 0 10px;'>&sigma; = offline standard deviation (lower = tighter spread)</div>";
   const history = state.clubProgress || {};
   const clubs = Object.keys(history).filter(name => history[name].length >= 2);
-  if (!clubs.length) return "<div class='m-sub' style='margin-top:6px;'>Hit the same club in 2+ sessions to see per-club trends.</div>";
+  if (!clubs.length) return legend + "<div class='m-sub' style='margin-top:6px;'>Hit the same club in 2+ sessions to see per-club trends.</div>";
   clubs.sort((a, b) => (CLUB_LOFT_ORDER[a] || 99) - (CLUB_LOFT_ORDER[b] || 99));
 
-  return clubs.map(name => {
+  return legend + clubs.map(name => {
     const entries = history[name];
     const first = entries[0], last = entries[entries.length - 1];
     const delta = +(last.std_offline - first.std_offline).toFixed(1);
