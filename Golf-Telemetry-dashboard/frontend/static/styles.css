@@ -49,6 +49,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
+  white-space: nowrap;
 }
 .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 .tab-btn.active {
@@ -85,7 +86,7 @@ label.pill-upload { display: inline-flex; align-items: center; }
 .view-panel { display: none; flex: 1; min-height: 0; position: relative; }
 .view-panel.active { display: flex; flex-direction: column; }
 
-/* TAB 1: My numbers */
+/* TAB 1: Bag */
 #viewNumbers { overflow-y: auto; padding: 26px 24px; }
 .numbers-wrap { max-width: 1040px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
 .numbers-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -192,9 +193,38 @@ label.pill-upload { display: inline-flex; align-items: center; }
 .drawer.open { display: block; }
 .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
 
-/* TAB 3: Practice */
+/* TAB 3: Practice (Session Summary -> Practice Plan) */
 #viewPractice { overflow-y: auto; padding: 24px; }
 .practice-wrap { max-width: 1120px; width: 100%; margin: 0 auto; }
+
+.section-kicker {
+  font-family: "BO2", "Inter", sans-serif;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+
+/* TAB 4: Target / On-Course Caddy */
+#viewTarget { overflow-y: auto; padding: 24px 16px; }
+.target-wrap { max-width: 520px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.target-row { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 12px; }
+#targetYardsInput {
+  width: 140px;
+  background: #0a0f0c;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  border-radius: 12px;
+  color: #fff;
+  font-family: "BO2", "Barlow Condensed", sans-serif;
+  font-size: 46px;
+  font-weight: 700;
+  padding: 6px 12px;
+  text-align: center;
+  outline: none;
+}
+.target-unit { font-size: 18px; color: var(--muted); font-weight: 600; }
+.target-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 table { width: 100%; border-collapse: collapse; background: #0d120f; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
@@ -220,10 +250,7 @@ tr.low-sample { opacity: 0.45; }
 
 /* === Mobile & iPhone PWA Polish === */
 @media (max-width: 680px) {
-  .app {
-    height: auto;
-    min-height: 100dvh;
-  }
+  .app { height: auto; min-height: 100dvh; }
 
   .top-bar {
     height: auto;
@@ -233,63 +260,20 @@ tr.low-sample { opacity: 0.45; }
     gap: 8px;
   }
 
-  .tab-nav {
-    width: 100%;
-    justify-content: space-between;
-    gap: 4px;
-  }
+  .tab-nav { width: 100%; justify-content: space-between; gap: 4px; }
+  .tab-btn { flex: 1; padding: 8px 4px; font-size: 13px; text-align: center; }
 
-  .tab-btn {
-    flex: 1;
-    padding: 8px 6px;
-    font-size: 13px;
-    white-space: nowrap;
-    text-align: center;
-  }
+  .top-bar .bar-group { width: 100%; justify-content: space-between; }
+  .top-bar select.pill { flex: 1; max-width: 100%; }
 
-  .top-bar .bar-group {
-    width: 100%;
-    justify-content: space-between;
-  }
+  #viewNumbers { padding: 16px 14px calc(24px + env(safe-area-inset-bottom)); }
+  .numbers-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .num-card { padding: 13px 14px; }
+  .num-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .num-val { font-size: 36px; }
 
-  .top-bar select.pill {
-    flex: 1;
-    max-width: 100%;
-  }
-
-  #viewNumbers {
-    padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
-  }
-
-  .numbers-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .num-card {
-    padding: 13px 14px;
-  }
-
-  .num-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-
-  .num-val {
-    font-size: 36px;
-  }
-
-  .shots-toolbar {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .shots-toolbar .bar-group {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+  .shots-toolbar { padding: 10px 12px; gap: 8px; }
+  .shots-toolbar .bar-group { width: 100%; flex-wrap: wrap; gap: 6px; }
 
   .stage {
     position: relative;
@@ -300,13 +284,7 @@ tr.low-sample { opacity: 0.45; }
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
 
-  #rangeChart {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 360px;
-    flex-shrink: 0;
-  }
+  #rangeChart { position: relative; inset: auto; width: 100%; height: 360px; flex-shrink: 0; }
 
   .playback-bar,
   .hinge-bar {
@@ -319,11 +297,7 @@ tr.low-sample { opacity: 0.45; }
     border-radius: 12px;
   }
 
-  .source-note {
-    position: static;
-    text-align: center;
-    margin: 8px 12px 0;
-  }
+  .source-note { position: static; text-align: center; margin: 8px 12px 0; }
 
   .metric-rail {
     position: static;
@@ -335,14 +309,9 @@ tr.low-sample { opacity: 0.45; }
     overflow: visible;
   }
 
-  .metric-rail .m-card {
-    padding: 10px 12px;
-  }
+  .metric-rail .m-card { padding: 10px 12px; }
 
-  #viewPractice {
-    padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
-  }
-
+  #viewPractice { padding: 16px 14px calc(24px + env(safe-area-inset-bottom)); }
   #summaryContent > div,
   #summaryContent [style*="grid-template-columns"] {
     grid-template-columns: 1fr !important;
@@ -352,6 +321,6 @@ tr.low-sample { opacity: 0.45; }
 @media print {
   .top-bar, .shots-toolbar, .hinge-bar, .playback-bar, .source-note { display: none !important; }
   .view-panel { display: block !important; overflow: visible !important; }
-  #viewNumbers, #viewShots { display: none !important; }
+  #viewNumbers, #viewShots, #viewTarget { display: none !important; }
   .m-card { background: #f4f4f4; color: #000; border-color: #ccc; }
 }
