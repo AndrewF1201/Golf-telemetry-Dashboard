@@ -13,85 +13,65 @@
 <body>
   <div class="app">
     <header class="top-bar">
-      <div class="bar-group">
-        <div class="brand-chip"><div class="brand-dot"></div><span>Telemetry</span></div>
-        <div class="player-pill">andrewfisher</div>
-        <div class="hw-pill" title="Data captured with FlightScope Mevo+">Mevo+</div>
-      </div>
+      <nav class="tab-nav" aria-label="Main navigation">
+        <button class="tab-btn active" id="tabNumbers" onclick="setTab('numbers')">My numbers</button>
+        <button class="tab-btn" id="tabShots" onclick="setTab('shots')">Shots</button>
+        <button class="tab-btn" id="tabPractice" onclick="setTab('practice')">Practice</button>
+      </nav>
 
       <div class="bar-group">
         <select id="sessionSelect" class="pill" title="Select Session"></select>
-        <div class="club-pill" title="Primary Club">
-          <img id="clubImg" src="/images/qi4d.jpg" alt="Club" style="display:none;" />
-          <select id="clubSelect"></select>
-        </div>
-        <div class="club-pill compare" title="Overlay a second club">
-          <select id="compareSelect"><option value="NONE">vs. None</option></select>
-        </div>
-      </div>
-
-      <div class="bar-group">
-        <label class="pill" style="display:flex;align-items:center;gap:6px;">
-          <input type="checkbox" id="outlierToggle" /> IQR Filter
-        </label>
         <label class="pill pill-upload" id="uploadWrap">
-          Upload CSV
+          Upload
           <input type="file" id="csvUpload" accept=".csv" style="display:none;" />
         </label>
-        <div class="shot-badge" id="shotTotalLabel">0 Shots</div>
       </div>
     </header>
 
-    <div class="workspace">
-      <aside class="left-sidebar">
-        <div class="nav-stack">
-          <div class="nav-section-title">Range Views</div>
-          <button class="nav-btn active" id="btn3D" onclick="setViewMode('3D')">
-            <strong>3D Flight Tracer</strong>
-            <small>Behind-the-ball arc view</small>
-          </button>
-          <button class="nav-btn" id="btn2D" onclick="setViewMode('2D')">
-            <strong>2D Fairway Map</strong>
-            <small>Dispersion ellipses</small>
-          </button>
+    <!-- TAB 1: MY NUMBERS (default landing view) -->
+    <main class="view-panel active" id="viewNumbers">
+      <div class="numbers-wrap">
+        <div id="numbersGrid"></div>
+        <div class="numbers-footer">
+          <span class="footer-hint">Tap a club to see its shots</span>
+          <button class="finish-btn" onclick="finishSession()">Finish session</button>
+        </div>
+      </div>
+    </main>
 
-          <div class="nav-section-title" style="margin-top:8px;">Analytics</div>
-          <button class="nav-btn" id="btnSummary" onclick="toggleSummary()">
-            <strong>Session Summary <span class="kbd">S</span></strong>
-            <small>Biggest miss &amp; progress</small>
-          </button>
-          <button class="nav-btn" id="btnTable" onclick="toggleDrawer()">
-            <strong>Club Gapping Table <span class="kbd">T</span></strong>
-            <small>Loft-ordered averages</small>
-          </button>
-
-          <button class="nav-btn" id="btnFinish" onclick="finishSession()">
-            <strong>Finish Session</strong>
-            <small>Save your club numbers</small>
-          </button>
-          <div class="nav-section-title" style="margin-top:8px;">Playback</div>
-          <button class="nav-btn" id="btnPlay" onclick="toggleReplay()">
-            <strong id="playTitle">Play Shot Replay <span class="kbd">P</span></strong>
-            <small id="playSub">Auto-cycle session flights</small>
-          </button>
-          <button class="nav-btn" onclick="showAllShots()">
-            <strong>Show All Shots <span class="kbd">Space</span></strong>
-            <small>Reset to full group</small>
-          </button>
+    <!-- TAB 2: SHOTS (full-width 3D/2D stage + compact toolbar) -->
+    <main class="view-panel" id="viewShots">
+      <div class="shots-toolbar">
+        <div class="bar-group">
+          <button class="pill active-pill" id="btn3D" onclick="setViewMode('3D')">3D</button>
+          <button class="pill" id="btn2D" onclick="setViewMode('2D')">2D</button>
+          <div class="club-pill" title="Primary Club">
+            <img id="clubImg" src="/images/qi4d.jpg" alt="Club" style="display:none;" />
+            <select id="clubSelect"></select>
+          </div>
+          <div class="club-pill compare" title="Overlay a second club">
+            <select id="compareSelect"><option value="NONE">vs. None</option></select>
+          </div>
+          <button class="pill" id="btnTable" onclick="toggleDrawer()">Gapping Table</button>
         </div>
 
-        <div class="stepper-box">
-          <div class="nav-section-title" style="padding:0; text-align:center;">Active Shot</div>
-          <div class="stepper-count">
-            <strong id="shotIdxLabel">ALL</strong>
-            <span id="shotCountLabel">of 0</span>
+        <div class="bar-group">
+          <label class="pill" style="display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="outlierToggle" /> IQR Filter
+          </label>
+          <select id="corridorSelect" class="pill" title="Fairway target corridor width">
+            <option value="0">Corridor: Off</option>
+            <option value="15">Corridor: ±15y</option>
+            <option value="20" selected>Corridor: ±20y</option>
+          </select>
+          <div class="yard-box" title="Type a yardage to get your best club (ignores clubs with under 8 shots)">
+            <span>Target</span>
+            <input type="number" id="targetYardInput" min="30" max="320" placeholder="112" oninput="updateYardRec()" />
+            <span class="yard-rec" id="yardRecText">yd</span>
           </div>
-          <div class="stepper-row">
-            <button class="step-btn" onclick="stepShot(-1)">&#8249; Prev</button>
-            <button class="step-btn" onclick="stepShot(1)">Next &#8250;</button>
-          </div>
+          <div class="shot-badge" id="shotTotalLabel">0 Shots</div>
         </div>
-      </aside>
+      </div>
 
       <div class="stage">
         <div id="rangeChart"></div>
@@ -106,17 +86,12 @@
           <div class="m-card"><div class="m-label">Ball Spd <span>mph</span></div><div class="m-val" id="mBall">—</div><div class="m-sub" id="mBallSub">Club: —</div></div>
         </aside>
 
-        <div class="stage-tools">
-          <select id="corridorSelect" class="pill" title="Fairway target corridor width">
-            <option value="0">Corridor: Off</option>
-            <option value="15">Corridor: ±15y</option>
-            <option value="20" selected>Corridor: ±20y</option>
-          </select>
-          <div class="yard-box" title="Type a yardage to get your best club (ignores clubs with under 8 shots)">
-            <span>Target</span>
-            <input type="number" id="targetYardInput" min="30" max="320" placeholder="112" oninput="updateYardRec()" />
-            <span class="yard-rec" id="yardRecText">yd</span>
-          </div>
+        <div class="playback-bar">
+          <button class="step-btn" onclick="stepShot(-1)">&#8249; Prev</button>
+          <span class="stepper-inline"><strong id="shotIdxLabel">ALL</strong> <span id="shotCountLabel">of 0</span></span>
+          <button class="step-btn" onclick="stepShot(1)">Next &#8250;</button>
+          <button class="step-btn" id="btnPlay" onclick="toggleReplay()"><span id="playTitle">Replay</span></button>
+          <button class="step-btn" onclick="showAllShots()">All</button>
         </div>
 
         <div class="source-note">Source: FlightScope Mevo+ &bull; Range telemetry</div>
@@ -128,51 +103,47 @@
           <button class="hinge-reset" onclick="resetHinge()">Center</button>
         </div>
       </div>
-    </div>
 
-    <section class="drawer" id="tableDrawer">
-      <div class="drawer-head">
-        <h2 class="serif" style="margin:0; font-size:20px;">Club Gapping &amp; Dispersion Summary (Sorted by Loft)</h2>
-        <button class="pill" onclick="toggleDrawer()">Close Table</button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Club</th>
-            <th>Shots</th>
-            <th>Avg Carry</th>
-            <th>Gap to Next</th>
-            <th>Carry &sigma;</th>
-            <th>Offline &sigma; (% carry)</th>
-            <th>Ball Spd</th>
-            <th>Club Spd</th>
-            <th>Spin</th>
-            <th>Smash</th>
-            <th>Tour Smash (yours vs)</th>
-            <th>Apex</th>
-            <th>Descent</th>
-          </tr>
-        </thead>
-        <tbody id="gappingBody"></tbody>
-      </table>
-    </section>
-
-    <section class="drawer" id="summaryDrawer">
-      <div class="drawer-head">
-        <h2 class="serif" style="margin:0; font-size:20px;">Session Summary &amp; Next Practice Plan</h2>
-        <div style="display:flex; gap:8px;">
-          <button class="pill" onclick="window.print()">Print / Export PDF</button>
-          <button class="pill" onclick="toggleSummary()">Close Summary</button>
+      <section class="drawer" id="tableDrawer">
+        <div class="drawer-head">
+          <h2 class="serif" style="margin:0; font-size:20px;">Club Gapping &amp; Dispersion Summary (Sorted by Loft)</h2>
+          <button class="pill" onclick="toggleDrawer()">Close Table</button>
         </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Club</th>
+              <th>Shots</th>
+              <th>Avg Carry</th>
+              <th>Gap to Next</th>
+              <th>Carry &sigma;</th>
+              <th>Offline &sigma; (% carry)</th>
+              <th>Ball Spd</th>
+              <th>Club Spd</th>
+              <th>Spin</th>
+              <th>Smash</th>
+              <th>Tour Smash (yours vs)</th>
+              <th>Apex</th>
+              <th>Descent</th>
+            </tr>
+          </thead>
+          <tbody id="gappingBody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- TAB 3: PRACTICE (Session Summary + Distance Goals + Club Progress) -->
+    <main class="view-panel" id="viewPractice">
+      <div class="practice-wrap">
+        <div class="drawer-head">
+          <h2 class="serif" style="margin:0; font-size:20px;">Session Summary &amp; Practice Plan</h2>
+          <button class="pill" onclick="window.print()">Print / Export PDF</button>
+        </div>
+        <div id="summaryContent"></div>
       </div>
-      <div id="summaryContent"></div>
-    </section>
+    </main>
   </div>
 
-  <script src="/static/stats.js"></script>
-  <script src="/static/api.js"></script>
-  <script src="/static/charts.js"></script>
-  <script src="/static/summary.js"></script>
   <dialog id="finishDialog" aria-labelledby="finishTitle">
     <h2 id="finishTitle">Your Club Numbers</h2>
     <p>Yards, from your latest 20 solid shots with each club. Faded rows need more shots before you rely on them.</p>
@@ -187,6 +158,11 @@
       <form method="dialog"><button class="pill">Close</button></form>
     </div>
   </dialog>
+
+  <script src="/static/stats.js"></script>
+  <script src="/static/api.js"></script>
+  <script src="/static/charts.js"></script>
+  <script src="/static/summary.js"></script>
   <script src="/static/goals.js"></script>
   <script src="/static/app.js"></script>
 </body>
