@@ -45,7 +45,8 @@ const state = {
   replayTimer: null
 };
 
-let targetAdj = 0;
+let targetWind = 0;
+let targetLie = 0;
 let targetPin = "middle";
 
 // Escape CSV text before dropping it into innerHTML
@@ -161,78 +162,126 @@ function renderTargetCaddy() {
   if (!input || !out) return;
 
   const raw = parseFloat(input.value) || 0;
-  const eff = Math.max(0, Math.round(raw + targetAdj));
+  const adj = targetWind + targetLie;
+  const eff = Math.max(0, Math.round(raw + adj));
   const pool = (state.yardages || []).filter(y => y.solid_shots >= MIN_SAMPLE);
-  if (!pool.length) {
-    out.innerHTML = "<div class='m-card'><div class='m-sub'>Need banked club numbers (" + MIN_SAMPLE + "+ solid shots) to recommend a club.</div></div>";
+
+  const renderCard = (hitLabel, club, desc, altLabel, altText) =>
+    "<div class='tc-hit-label'>" + hitLabel + "</div>"
+    + "<div class='tc-club'>" + esc(club) + "</div>"
+    + "<div class='tc-desc'>" + desc + "</div>"
+    + (altText
+      ? "<div class='tc-alt-row'><span class='tc-alt-label'>" + altLabel + "</span><span class='tc-alt-club'>" + altText + "</span></div>"
+      : "");
+
+  // Zone 1: Short Game / Feel Zone (<= 45 yds) — no forced recommendation
+  if (eff <= 45) {
+    out.innerHTML = renderCard(
+      "Inside 45 yds",
+      "Play by feel",
+      "Chip, pitch, or flop based on lie and green room",
+      "",
+      ""
+    );
     return;
   }
 
-  const getNum = y => y.number || y.play || y.avg_carry || "—";
-  const getSafe = y => y.safe_carry || y.low || "—";
+  if (!pool.length) {
+    out.innerHTML = "<div class='tc-desc'>Need banked club numbers (" + MIN_SAMPLE + "+ solid shots) to recommend a club.</div>";
+    return;
+  }
 
-  // Wedge zone (5–80 yds): 58° high-landing / minimal rollout vs. 52° easy 1/2 shot
-  if (eff >= 5 && eff <= 80) {
-    const w58 = pool.find(y => /58/.test(y.club)) || { club: "MG5 58", measure: "carry", number: "—", safe_carry: "—" };
-    const w52 = pool.find(y => /52/.test(y.club)) || { club: "Vokey 52", measure: "carry", number: "—", safe_carry: "—" };
+  const getNum = y => Number(y.number ?? y.play ?? y.avg_carry ?? 0);
+  const getSafe = y => Number(y.safe_carry ?? y.low ?? 0);
+  const adjNote = adj !== 0 ? " (plays " + eff + " yds)" : "";
+
+  // Zone 2: Partial-Wedge / Pitch Zone (46–80 yds)
+  if (eff <= 80) {
+    const w58 = pool.find(y => /58/.test(y.club)) || { club: "MG5 58" };
+    const w52 = pool.find(y => /52/.test(y.club)) || { club: "Vokey 52" };
 
     if (targetPin === "back") {
-      out.innerHTML =
-        "<div class='m-card' style='border-color:rgba(34,197,94,0.45);'>"
-        + "<div class='m-label'>Play " + eff + " yds &bull; Back Pin</div>"
-        + "<div class='num-val' style='margin:6px 0 2px;'>" + esc(w52.club) + " (1/2 shot)</div>"
-        + "<div class='m-sub'>No need to swing hard &mdash; smooth 1/2 swing lets it release safely toward the back flag.</div>"
-        + "</div>"
-        + "<div class='m-card' style='margin-top:10px;'><div class='m-label'>Alternative (Higher Flight)</div>"
-        + "<div style='font-size:18px; font-weight:700; margin-top:4px;'>" + esc(w58.club) + "</div>"
-        + "<div class='m-sub'>Higher-landing shot with minimal rollout &bull; Requires a fuller swing to reach the back</div></div>";
+      out.innerHTML = renderCard(
+        "Hit" + adjNote,
+        w52.club,
+        "Smooth half swing, releases safely to back",
+        "Higher option",
+        esc(w58.club) + ", full swing"
+      );
       return;
     }
 
     if (targetPin === "front") {
-      out.innerHTML =
-        "<div class='m-card' style='border-color:rgba(34,197,94,0.45);'>"
-        + "<div class='m-label'>Play " + eff + " yds &bull; Front Pin</div>"
-        + "<div class='num-val' style='margin:6px 0 2px;'>" + esc(w58.club) + "</div>"
-        + "<div class='m-sub'>Higher-landing shot &mdash; barely any rollout so it holds the front edge.</div>"
-        + "</div>"
-        + "<div class='m-card' style='margin-top:10px;'><div class='m-label'>Alternative (Safer 1/2 Shot)</div>"
-        + "<div style='font-size:18px; font-weight:700; margin-top:4px;'>" + esc(w52.club) + "</div>"
-        + "<div class='m-sub'>Smooth 1/2 swing &bull; Expect a bit more rollout past the front</div></div>";
+      out.innerHTML = renderCard(
+        "Hit" + adjNote,
+        w58.club,
+        "High shot, stops quickly at front",
+        "Easier option",
+        esc(w52.club) + ", half swing"
+      );
       return;
     }
 
-    // Middle pin inside 5–80 yds
-    out.innerHTML =
-      "<div class='m-card' style='border-color:rgba(34,197,94,0.45);'>"
-      + "<div class='m-label'>Play " + eff + " yds &bull; Middle Pin</div>"
-      + "<div class='num-val' style='margin:6px 0 2px;'>" + esc(w58.club) + "</div>"
-      + "<div class='m-sub'>High-landing shot &bull; Minimal rollout right at the pin.</div>"
-      + "</div>"
-      + "<div class='m-card' style='margin-top:10px;'><div class='m-label'>Safer Easy Swing Option</div>"
-      + "<div style='font-size:18px; font-weight:700; margin-top:4px;'>" + esc(w52.club) + " (1/2 shot)</div>"
-      + "<div class='m-sub'>Don't swing hard &mdash; smooth 1/2 swing for safe distance control</div></div>";
+    out.innerHTML = renderCard(
+      "Hit" + adjNote,
+      w58.club,
+      "High shot, stops quickly",
+      "Easier option",
+      esc(w52.club) + ", half swing"
+    );
     return;
   }
 
-  // Full-swing logic (>80 yds)
-  const ranked = pool
-    .map(y => ({ y, diff: Math.abs((y.number || y.play || y.avg_carry || 0) - eff) }))
-    .sort((a, b) => a.diff - b.diff);
-  const best = ranked[0].y;
-  const alt = ranked[1] ? ranked[1].y : null;
+  // Zone 3: Full-Swing Zone (>80 yds) — Pin shift + front-edge safety check
+  const pinShift = targetPin === "front" ? 5 : (targetPin === "back" ? -5 : 0);
+  const targetCarry = Math.max(0, eff + pinShift);
+  const frontEdge = targetPin === "front" ? eff - 6 : (targetPin === "back" ? eff - 24 : eff - 15);
+  const backEdge = targetPin === "back" ? eff + 6 : (targetPin === "front" ? eff + 24 : eff + 15);
 
-  out.innerHTML =
-    "<div class='m-card' style='border-color:rgba(34,197,94,0.45);'>"
-    + "<div class='m-label'>Play " + eff + " yds</div>"
-    + "<div class='num-val' style='margin:6px 0 2px;'>" + esc(best.club) + "</div>"
-    + "<div class='m-sub'>Stock " + getNum(best) + " yds " + (best.measure || "carry") + " &bull; Safe carry: <b>" + getSafe(best) + " yds</b></div>"
-    + "</div>"
-    + (alt
-      ? "<div class='m-card' style='margin-top:10px;'><div class='m-label'>Alternative</div>"
-        + "<div style='font-size:18px; font-weight:700; margin-top:4px;'>" + esc(alt.club) + "</div>"
-        + "<div class='m-sub'>" + getNum(alt) + " yds " + (alt.measure || "carry") + " &bull; Safe carry: " + getSafe(alt) + " yds</div></div>"
-      : "");
+  const ranked = pool
+    .map(y => ({ y, diff: Math.abs(getNum(y) - targetCarry) }))
+    .sort((a, b) => a.diff - b.diff);
+
+  let best = ranked[0].y;
+  let alt = ranked[1] ? ranked[1].y : null;
+
+  // On front pins, if best club's safe carry won't clear the front edge, bump up to the next longer club
+  if (targetPin === "front" && getSafe(best) > 0 && getSafe(best) < frontEdge) {
+    const longer = pool
+      .filter(y => getNum(y) > getNum(best) && getSafe(y) >= frontEdge)
+      .sort((a, b) => getNum(a) - getNum(b))[0];
+    if (longer) {
+      alt = best;
+      best = longer;
+    }
+  }
+
+  const edgeNote = targetPin === "front"
+    ? "Front edge ~" + frontEdge + " yds &bull; Safe carry " + getSafe(best) + " yds"
+    : (targetPin === "back"
+      ? "Back edge ~" + backEdge + " yds &bull; Protects against long miss"
+      : "Stock " + getNum(best) + " yds " + (best.measure || "carry") + " &bull; Safe carry " + getSafe(best) + " yds");
+
+  const totalShift = adj + pinShift;
+  const hitText = totalShift !== 0
+    ? "Hit (plays " + targetCarry + " yds)"
+    : "Hit";
+
+  out.innerHTML = renderCard(
+    hitText,
+    best.club,
+    edgeNote,
+    "Alternative",
+    alt ? esc(alt.club) + " (" + getNum(alt) + " yds)" : ""
+  );
+}
+
+function stepTargetYards(delta) {
+  const input = document.getElementById("targetYardsInput");
+  if (!input) return;
+  const next = Math.max(5, Math.min(350, (parseInt(input.value, 10) || 0) + delta));
+  input.value = next;
+  renderTargetCaddy();
 }
 
 function getVisibleClubs() {
@@ -576,19 +625,32 @@ document.getElementById("compareSelect")?.addEventListener("change", e => {
   if (state.activeTab === "shots") renderStage();
 });
 
+document.getElementById("targetMinusBtn")?.addEventListener("click", () => stepTargetYards(-1));
+document.getElementById("targetPlusBtn")?.addEventListener("click", () => stepTargetYards(1));
 document.getElementById("targetYardsInput")?.addEventListener("input", renderTargetCaddy);
-document.querySelectorAll(".target-chips [data-adj]").forEach(btn => {
+
+document.querySelectorAll(".wind-chips [data-wind]").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".target-chips .pill").forEach(b => b.classList.remove("active-pill"));
-    btn.classList.add("active-pill");
-    targetAdj = parseInt(btn.dataset.adj, 10) || 0;
+    document.querySelectorAll(".wind-chips .tc-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    targetWind = parseInt(btn.dataset.wind, 10) || 0;
     renderTargetCaddy();
   });
 });
+
+document.querySelectorAll(".lie-chips [data-lie]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".lie-chips .tc-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    targetLie = parseInt(btn.dataset.lie, 10) || 0;
+    renderTargetCaddy();
+  });
+});
+
 document.querySelectorAll(".pin-chips [data-pin]").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".pin-chips .pill").forEach(b => b.classList.remove("active-pill"));
-    btn.classList.add("active-pill");
+    document.querySelectorAll(".pin-chips .tc-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
     targetPin = btn.dataset.pin;
     renderTargetCaddy();
   });
