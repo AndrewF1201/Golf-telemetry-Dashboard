@@ -1,4 +1,4 @@
-// Small inline SVG sparkline with dots and yard labels for every session
+// Small inline SVG sparkline: red if carry dropped >5y or σ spiked >=5y
 function miniChartSVG(entries) {
   const vals = entries.map(e => e.std_offline);
   const maxV = Math.max(...vals) || 1;
@@ -7,18 +7,32 @@ function miniChartSVG(entries) {
   const pts = entries.map((e, i) => {
     const x = (i / Math.max(1, entries.length - 1)) * (w - 28) + 14;
     const y = h - 15 - ((e.std_offline - minV) / Math.max(0.5, maxV - minV)) * (h - 24);
-    return { x: x.toFixed(1), y: y.toFixed(1), v: e.std_offline, d: e.date };
+    const prev = i > 0 ? entries[i - 1] : null;
+    const sigmaDiff = prev ? e.std_offline - prev.std_offline : 0;
+    const carryLoss = (prev && prev.avg_carry != null && e.avg_carry != null)
+      ? prev.avg_carry - e.avg_carry
+      : 0;
+    const isRed = carryLoss > 5 || sigmaDiff >= 5;
+    const isWarn = !isRed && (carryLoss > 2 || sigmaDiff > 0);
+    const color = isRed ? "#ef4444" : (isWarn ? "#fb923c" : "#4ade80");
+    return { x: x.toFixed(1), y: y.toFixed(1), v: e.std_offline, d: e.date, color };
   });
-  const poly = pts.map(p => p.x + "," + p.y).join(" ");
+
+  const segments = pts.slice(1).map((p, i) => {
+    const prev = pts[i];
+    return "<line x1='" + prev.x + "' y1='" + prev.y + "' x2='" + p.x + "' y2='" + p.y + "' stroke='" + p.color + "' stroke-width='2' />";
+  }).join("");
+
   const dots = pts.map(p =>
-    "<circle cx='" + p.x + "' cy='" + p.y + "' r='3' fill='#4ade80'><title>" + esc(p.d) + ": ±" + p.v + "y</title></circle>"
+    "<circle cx='" + p.x + "' cy='" + p.y + "' r='3' fill='" + p.color + "'><title>" + esc(p.d) + ": ±" + p.v + "y</title></circle>"
     + "<text x='" + p.x + "' y='" + (h - 2) + "' fill='#9aa89e' font-size='8' text-anchor='middle'>" + p.v + "y</text>"
   ).join("");
-  return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:4px;'><polyline fill='none' stroke='#22c55e' stroke-width='2' points='" + poly + "' />" + dots + "</svg>";
+
+  return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:4px;'>" + segments + dots + "</svg>";
 }
 
 function renderClubProgressHTML() {
-  const legend = "<div style='font-size:11px; color:var(--muted); margin:4px 0 10px;'>&sigma; = offline standard deviation (lower = tighter spread)</div>";
+  const legend = "<div style='font-size:11px; color:var(--muted); margin:4px 0 10px;'>&sigma; = offline standard deviation &bull; <span style='color:#ef4444;'>Red</span> = &gt;5y carry loss or big &sigma; spike</div>";
   const history = state.clubProgress || {};
   const clubs = Object.keys(history).filter(name => history[name].length >= 2);
   if (!clubs.length) return legend + "<div class='m-sub' style='margin-top:6px;'>Hit the same club in 2+ sessions to see per-club trends.</div>";
@@ -28,7 +42,9 @@ function renderClubProgressHTML() {
     const entries = history[name];
     const first = entries[0], last = entries[entries.length - 1];
     const delta = +(last.std_offline - first.std_offline).toFixed(1);
-    const color = delta < 0 ? "#4ade80" : (delta > 0 ? "#fb923c" : "#9aa89e");
+    const carryLoss = (first.avg_carry != null && last.avg_carry != null) ? +(first.avg_carry - last.avg_carry).toFixed(1) : 0;
+    const isRed = carryLoss > 5 || delta >= 5;
+    const color = isRed ? "#ef4444" : (delta < 0 ? "#4ade80" : (delta > 0 ? "#fb923c" : "#9aa89e"));
     return "<div class='club-link' data-club='" + esc(name) + "' tabindex='0' title='Open 2D dispersion map' style='display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13px;'>"
       + "<div><b>" + esc(name) + "</b> <span style='color:var(--muted); font-size:11px;'>(" + esc(first.date) + " &rarr; " + esc(last.date) + ")</span>"
       + miniChartSVG(entries) + "</div>"
@@ -52,7 +68,6 @@ function renderTrendSVG() {
   return "<svg width='" + w + "' height='" + h + "' style='display:block; margin-top:6px;'><polyline fill='none' stroke='#22c55e' stroke-width='2.5' points='" + pts + "' /></svg>";
 }
 
-// Suggested changes after the newest practice day, then every club's current number
 function yardageHTML() {
   const changes = state.yardages.filter(y => y.change);
   const advice = changes.map(y => {
@@ -71,7 +86,6 @@ function yardageHTML() {
     + "<div class='m-sub' style='margin-top:8px;'>All sessions, mishits removed. Faded clubs need " + MIN_SAMPLE + " solid shots before they get a number.</div></div>";
 }
 
-// Worst miss or purest strike, switched by the two buttons
 function spotlightHTML(biggestMiss, missDir) {
   const best = state.spotlight === "best" ? purestStrike(state.clubs, MIN_SAMPLE) : null;
   const shot = best || biggestMiss;
@@ -100,9 +114,8 @@ function renderSummary() {
 
   const { biggestMiss, missDir, leftPct, rightPct } = missStats(allShots);
 
-  // Respect corridor Off instead of silently defaulting to 20y
   const cw = state.corridorWidth;
-  let hitCard = "<div class='m-val' style='font-size:20px;'>Off</div><div class='m-sub'>Enable corridor to score</div>";
+  let hitCard = "<div class='m-val' style='font-size:20px;'>Off</div><div class='m-sub'>Set Fairway Size to score</div>";
   if (cw > 0) {
     const hits = countInside(allShots, cw);
     hitCard = "<div class='m-val'>" + Math.round((hits / allShots.length) * 100) + "%</div><div class='m-sub'>" + hits + "/" + allShots.length + " inside &plusmn;" + cw + "y</div>";
@@ -111,13 +124,24 @@ function renderSummary() {
   const { tightest, widest } = rankClubs(state.clubs, MIN_SAMPLE);
 
   const tips = [];
+  const history = state.clubProgress || {};
+  Object.keys(history).forEach(name => {
+    const e = history[name];
+    if (e.length >= 2) {
+      const prev = e[e.length - 2], last = e[e.length - 1];
+      if (prev.avg_carry != null && last.avg_carry != null && (prev.avg_carry - last.avg_carry) > 5) {
+        const drop = (prev.avg_carry - last.avg_carry).toFixed(1);
+        tips.push("<span style='color:#ef4444; font-weight:700;'>Red Flag &mdash; " + esc(name) + ":</span> lost <b>" + drop + " yds</b>. Check strike/smash factor on 10 slow-to-full swings.");
+      }
+    }
+  });
   if (Math.abs(leftPct - rightPct) >= 18) {
     tips.push("Your dominant miss is <b>" + (leftPct > rightPct ? "LEFT" : "RIGHT") + " (" + Math.max(leftPct, rightPct) + "% of shots)</b>. Put an alignment stick on your start line and hit 15 smooth 75% swings.");
   } else {
     tips.push("Misses are balanced (<b>" + leftPct + "% L / " + rightPct + "% R</b>). Focus on tightening total dispersion instead of chasing a one-way miss.");
   }
   if (widest) {
-    tips.push("<b>" + esc(widest.club) + "</b> had the widest relative spread (<b>" + offlinePct(widest).toFixed(1) + "% of carry</b>, &plusmn;" + widest.std_offline + "y). Run a 9-shot dispersion ladder next session.");
+    tips.push("<b>" + esc(widest.club) + "</b> had the widest spread (<b>" + offlinePct(widest).toFixed(1) + "% of carry</b>, &plusmn;" + widest.std_offline + "y). Run a 9-shot dispersion ladder next session.");
   }
   if (tightest) {
     tips.push("<b>Confidence anchor:</b> <b>" + esc(tightest.club) + "</b> was your tightest club at <b>" + offlinePct(tightest).toFixed(1) + "% of carry</b> (&plusmn;" + tightest.std_offline + "y).");
@@ -125,19 +149,21 @@ function renderSummary() {
 
   const sid = { ALL: "All Sessions", LAST3: "Last 3 Sessions", LAST30D: "Last 30 Days" }[state.activeSession] || state.activeSession;
   container.innerHTML =
-    "<div style='display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:16px;'>"
+    "<h3 class='section-kicker'>Session Summary</h3>"
+    + "<div style='display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:14px;'>"
     + "<div class='m-card'><div class='m-label'>Session</div><div class='m-val' style='font-size:20px;'>" + esc(sid) + "</div><div class='m-sub'>" + allShots.length + " shots &bull; FlightScope Mevo+</div></div>"
     + "<div class='m-card'><div class='m-label'>Fairway Hit %</div>" + hitCard + "</div>"
     + "<div class='m-card'><div class='m-label'>Miss Split</div><div class='m-val'>" + leftPct + "% / " + rightPct + "%</div><div class='m-sub'>Left vs. Right (&gt;2y off)</div></div>"
     + "<div class='m-card'><div class='m-label'>Biggest Miss</div><div class='m-val'>" + Math.abs(biggestMiss.offline_yds).toFixed(1) + "y " + missDir[0] + "</div><div class='m-sub'>" + esc(biggestMiss.club) + " (" + biggestMiss.carry_yds + "y)</div></div>"
     + "</div>"
     + yardageHTML()
-    + goalsHTML()
     + spotlightHTML(biggestMiss, missDir)
+    + "<div class='m-card' style='margin-top:12px;'><div class='m-label'>Progress Per Club Over Time</div>" + renderClubProgressHTML() + "</div>"
+    + "<h3 class='section-kicker' style='margin-top:24px;'>Practice Plan</h3>"
     + "<div style='display:grid; grid-template-columns:1.4fr 1fr; gap:12px;'>"
     + "<div class='m-card'><div class='m-label'>What to Work On Next Time</div><ul style='margin:8px 0 0; padding-left:18px; line-height:1.6; font-size:14px; color:#e6efe8;'>" + tips.map(t => "<li style='margin-bottom:6px;'>" + t + "</li>").join("") + "</ul></div>"
     + "<div class='m-card'><div class='m-label'>Avg Offline % of Carry</div><div class='m-sub'>Lower is tighter &bull; Across " + state.sessionTrend.length + " sessions</div>" + renderTrendSVG() + "</div>"
     + "</div>"
-    + "<div class='m-card' style='margin-top:12px;'><div class='m-label'>Progress Per Club Over Time</div>" + renderClubProgressHTML() + "</div>";
+    + goalsHTML();
   renderGoals();
 }
