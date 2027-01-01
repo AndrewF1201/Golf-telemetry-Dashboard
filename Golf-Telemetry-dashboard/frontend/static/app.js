@@ -46,6 +46,7 @@ const state = {
 };
 
 let targetAdj = 0;
+let targetPin = "middle";
 
 // Escape CSV text before dropping it into innerHTML
 function esc(val) {
@@ -167,14 +168,59 @@ function renderTargetCaddy() {
     return;
   }
 
+  const getNum = y => y.number || y.play || y.avg_carry || "—";
+  const getSafe = y => y.safe_carry || y.low || "—";
+
+  // Wedge zone (5–80 yds): 58° high-landing / minimal rollout vs. 52° easy 1/2 shot
+  if (eff >= 5 && eff <= 80) {
+    const w58 = pool.find(y => /58/.test(y.club)) || { club: "MG5 58", measure: "carry", number: "—", safe_carry: "—" };
+    const w52 = pool.find(y => /52/.test(y.club)) || { club: "Vokey 52", measure: "carry", number: "—", safe_carry: "—" };
+
+    if (targetPin === "back") {
+      out.innerHTML =
+        "<div class='m-card' style='border-color:rgba(34,197,94,0.45);'>"
+        + "<div class='m-label'>Play " + eff + " yds &bull; Back Pin</div>"
+        + "<div class='num-val' style='margin:6px 0 2px;'>" + esc(w52.club) + " (1/2 shot)</div>"
+        + "<div class='m-sub'>No need to swing hard &mdash; smooth 1/2 swing lets it release safely toward the back flag.</div>"
+        + "</div>"
+        + "<div class='m-card' style='margin-top:10px;'><div class='m-label'>Alternative (Higher Flight)</div>"
+        + "<div style='font-size:18px; font-weight:700; margin-top:4px;'>" + esc(w58.club) + "</div>"
+        + "<div class='m-sub'>Higher-landing shot with minimal rollout &bull; Requires a fuller swing to reach the back</div></div>";
+      return;
+    }
+
+    if (targetPin === "front") {
+      out.innerHTML =
+        "<div class='m-card' style='border-color:rgba(34,197,94,0.45);'>"
+        + "<div class='m-label'>Play " + eff + " yds &bull; Front Pin</div>"
+        + "<div class='num-val' style='margin:6px 0 2px;'>" + esc(w58.club) + "</div>"
+        + "<div class='m-sub'>Higher-landing shot &mdash; barely any rollout so it holds the front edge.</div>"
+        + "</div>"
+        + "<div class='m-card' style='margin-top:10px;'><div class='m-label'>Alternative (Safer 1/2 Shot)</div>"
+        + "<div style='font-size:18px; font-weight:700; margin-top:4px;'>" + esc(w52.club) + "</div>"
+        + "<div class='m-sub'>Smooth 1/2 swing &bull; Expect a bit more rollout past the front</div></div>";
+      return;
+    }
+
+    // Middle pin inside 5–80 yds
+    out.innerHTML =
+      "<div class='m-card' style='border-color:rgba(34,197,94,0.45);'>"
+      + "<div class='m-label'>Play " + eff + " yds &bull; Middle Pin</div>"
+      + "<div class='num-val' style='margin:6px 0 2px;'>" + esc(w58.club) + "</div>"
+      + "<div class='m-sub'>High-landing shot &bull; Minimal rollout right at the pin.</div>"
+      + "</div>"
+      + "<div class='m-card' style='margin-top:10px;'><div class='m-label'>Safer Easy Swing Option</div>"
+      + "<div style='font-size:18px; font-weight:700; margin-top:4px;'>" + esc(w52.club) + " (1/2 shot)</div>"
+      + "<div class='m-sub'>Don't swing hard &mdash; smooth 1/2 swing for safe distance control</div></div>";
+    return;
+  }
+
+  // Full-swing logic (>80 yds)
   const ranked = pool
     .map(y => ({ y, diff: Math.abs((y.number || y.play || y.avg_carry || 0) - eff) }))
     .sort((a, b) => a.diff - b.diff);
   const best = ranked[0].y;
   const alt = ranked[1] ? ranked[1].y : null;
-
-  const getNum = y => y.number || y.play || y.avg_carry || "—";
-  const getSafe = y => y.safe_carry || y.low || "—";
 
   out.innerHTML =
     "<div class='m-card' style='border-color:rgba(34,197,94,0.45);'>"
@@ -536,6 +582,14 @@ document.querySelectorAll(".target-chips [data-adj]").forEach(btn => {
     document.querySelectorAll(".target-chips .pill").forEach(b => b.classList.remove("active-pill"));
     btn.classList.add("active-pill");
     targetAdj = parseInt(btn.dataset.adj, 10) || 0;
+    renderTargetCaddy();
+  });
+});
+document.querySelectorAll(".pin-chips [data-pin]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".pin-chips .pill").forEach(b => b.classList.remove("active-pill"));
+    btn.classList.add("active-pill");
+    targetPin = btn.dataset.pin;
     renderTargetCaddy();
   });
 });
