@@ -45,8 +45,8 @@ def test_two_yards_counts_for_irons():
     assert change(("2026-12-01", [150] * 6), ("2026-12-08", [152] * 20))["to"] == 152
 
 
-def test_woods_use_total_and_irons_use_carry():
+def test_woods_and_hybrids_use_total_and_irons_use_carry():
     shots = history(("2026-12-01", [200] * 6))
-    for club, measure, number in [("3W", "total", 210), ("QI4D", "total", 210), ("52W", "carry", 200), ("7i", "carry", 200)]:
+    for club, measure, number in [("3W", "total", 210), ("QI4D", "total", 210), ("Paradym 4H", "total", 210), ("52W", "carry", 200), ("7i", "carry", 200)]:
         entry = club_yardages(shots.assign(club=club))[0]
         assert (entry["measure"], entry["number"]) == (measure, number)

@@ -10,19 +10,19 @@ SOLID_SHARE = 0.8       # below 80% of a club's good carry counts as a mishit
 RECENT_SHOTS = 20       # the number reflects your latest solid shots
 MIN_BEFORE = 5          # solid shots needed to have an old number
 MIN_NEW = 5             # solid shots needed on the newest day
-# Driver and woods are tracked by total distance; everything else by carry
+# Driver, woods and hybrids are tracked by total distance; everything else by carry
 MIN_CHANGE_YDS = {"total_yds": 3, "carry_yds": 2}
-WOOD_NAME = re.compile(r"driver|wood|\bDR\b|\b(?:[1-9]|1[01])\s?W\b", re.I)
+TOTAL_NAME = re.compile(r"driver|wood|hybrid|rescue|\bDR\b|\b(?:[1-9]|1[01])\s?W\b|\b[1-7]\s?(?:H|HY)\b", re.I)
 # Names that don't say what kind of club they are
-OTHER_WOODS = {"QI4D"}
+OTHER_TOTAL = {"QI4D"}
 MIN_AGREEMENT = 0.7     # share of new shots that must be past the old number
 
 
 def distance_column(club: str, shots: pd.DataFrame) -> str:
     # FlightScope uploads also record a generic type such as "Driver" or "5 Wood"
     kinds = shots["club_type"].dropna().astype(str).tolist() if "club_type" in shots else []
-    is_wood = club in OTHER_WOODS or any(WOOD_NAME.search(text) for text in [club, *kinds])
-    return "total_yds" if is_wood else "carry_yds"
+    uses_total = club in OTHER_TOTAL or any(TOTAL_NAME.search(text) for text in [club, *kinds])
+    return "total_yds" if uses_total else "carry_yds"
 
 
 def _number(shots: pd.DataFrame, column: str) -> int:

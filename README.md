@@ -26,7 +26,7 @@ Uploads are added to your history, and duplicate rows are skipped.
 
 ## Club numbers
 
-Session Summary shows a number for each club: total distance for driver and woods, carry for everything else. It suggests a change only when the newest practice day has at least 5 solid shots, the number moves 2 yards or more (3 for driver and woods), and at least 70% of the new shots agree.
+Session Summary shows a number for each club: total distance for driver, woods and hybrids, carry for everything else. It suggests a change only when the newest practice day has at least 5 solid shots, the number moves 2 yards or more (3 for driver, woods and hybrids), and at least 70% of the new shots agree.
 
 ## Tests
 
