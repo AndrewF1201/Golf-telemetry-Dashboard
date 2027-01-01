@@ -56,7 +56,8 @@ function finishSession() {
   if (!state.yardages.length) return;
   document.getElementById("finishBody").innerHTML = state.yardages.map(y =>
     "<tr" + (y.solid_shots < MIN_SAMPLE ? " style='opacity:0.55;'" : "") + "><td>" + esc(y.club) + "</td>"
-    + "<td><b>" + y.number + "</b></td><td>" + y.low + " - " + y.high + "</td><td>" + y.measure + "</td><td>" + y.solid_shots + "</td></tr>"
+    + "<td><b>" + playText(y, MIN_SAMPLE) + "</b></td><td>" + y.measure + "</td><td>" + (y.solid_shots < MIN_SAMPLE ? "—" : y.safe_carry)
+    + "</td><td>" + y.low + " - " + y.high + "</td><td>" + y.solid_shots + "</td></tr>"
   ).join("");
   document.getElementById("finishDialog").showModal();
 }
@@ -70,7 +71,9 @@ function downloadNumbers() {
 }
 
 async function copyNumbers(button) {
-  const text = state.yardages.map(y => y.club + ": average " + y.number + " yds, range " + y.low + " - " + y.high + " (" + y.measure + ")").join("\n");
+  const text = state.yardages.map(y => y.solid_shots < MIN_SAMPLE
+    ? y.club + ": " + playText(y, MIN_SAMPLE)
+    : y.club + ": play " + y.number + " yds " + y.measure + " (range " + y.low + " - " + y.high + ", to clear " + y.safe_carry + " carry)").join("\n");
   try {
     await navigator.clipboard.writeText(text);
     button.textContent = "Copied";

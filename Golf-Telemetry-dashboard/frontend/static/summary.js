@@ -61,13 +61,13 @@ function yardageHTML() {
       + (up ? "up " : "down ") + Math.abs(c.to - c.from) + " yds</b> from " + c.from + " (" + c.shots + " solid shots on " + esc(c.date) + ").</li>";
   }).join("");
   const numbers = state.yardages.map(y => "<div style='padding:6px 10px; border:1px solid rgba(255,255,255,0.1); border-radius:10px;"
-    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + y.number + "</b> (" + y.low + " - " + y.high + ") " + y.measure + "</div>").join("");
+    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + playText(y, MIN_SAMPLE) + "</b>" + (y.solid_shots < MIN_SAMPLE ? "" : " " + y.measure + " (" + y.low + " - " + y.high + ")") + "</div>").join("");
 
   return "<div class='m-card' style='margin-bottom:14px;'><div class='m-label'>Your Club Numbers (yds)</div>"
     + (advice ? "<ul style='margin:8px 0; padding-left:18px; font-size:14px; color:#e6efe8;'>" + advice + "</ul>"
       : "<p style='margin:8px 0; font-size:14px; color:#e6efe8;'>No number changes this week.</p>")
     + "<div style='display:flex; flex-wrap:wrap; gap:8px; font-size:13px; color:#e6efe8;'>" + numbers + "</div>"
-    + "<div class='m-sub' style='margin-top:8px;'>All sessions, mishits removed. Faded clubs have under " + MIN_SAMPLE + " solid shots.</div></div>";
+    + "<div class='m-sub' style='margin-top:8px;'>All sessions, mishits removed. Faded clubs need " + MIN_SAMPLE + " solid shots before they get a number.</div></div>";
 }
 
 // Worst miss or purest strike, switched by the two buttons

@@ -55,3 +55,9 @@ def test_woods_and_hybrids_use_total_and_irons_use_carry():
 def test_average_and_range():
     entry = club_yardages(history(("2026-12-01", [140, 150, 160, 162])))[0]
     assert (entry["number"], entry["low"], entry["high"]) == (153, 140, 162)
+
+
+def test_safe_carry_is_reached_by_most_shots():
+    carries = [140, 150, 152, 154, 156, 158, 160, 162]
+    entry = club_yardages(history(("2026-12-01", carries)))[0]
+    assert sum(c >= entry["safe_carry"] for c in carries) >= 0.75 * len(carries)
