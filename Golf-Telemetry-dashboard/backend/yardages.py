@@ -2,18 +2,31 @@
 
 Always uses the full shot history, whatever the dashboard's filters show.
 """
+import re
+
 import pandas as pd
 
 SOLID_SHARE = 0.8       # below 80% of a club's good carry counts as a mishit
 RECENT_SHOTS = 20       # the number reflects your latest solid shots
 MIN_BEFORE = 5          # solid shots needed to have an old number
 MIN_NEW = 5             # solid shots needed on the newest day
-MIN_CHANGE_YDS = 4
+# Driver and woods are tracked by total distance; everything else by carry
+MIN_CHANGE_YDS = {"total_yds": 3, "carry_yds": 2}
+WOOD_NAME = re.compile(r"driver|wood|\bDR\b|\b(?:[1-9]|1[01])\s?W\b", re.I)
+# Names that don't say what kind of club they are
+OTHER_WOODS = {"QI4D"}
 MIN_AGREEMENT = 0.7     # share of new shots that must be past the old number
 
 
-def _number(shots: pd.DataFrame) -> int:
-    return int(round(shots["carry_yds"].tail(RECENT_SHOTS).median()))
+def distance_column(club: str, shots: pd.DataFrame) -> str:
+    # FlightScope uploads also record a generic type such as "Driver" or "5 Wood"
+    kinds = shots["club_type"].dropna().astype(str).tolist() if "club_type" in shots else []
+    is_wood = club in OTHER_WOODS or any(WOOD_NAME.search(text) for text in [club, *kinds])
+    return "total_yds" if is_wood else "carry_yds"
+
+
+def _number(shots: pd.DataFrame, column: str) -> int:
+    return int(round(shots[column].tail(RECENT_SHOTS).median()))
 
 
 def club_yardages(df: pd.DataFrame) -> list[dict]:
@@ -28,16 +41,18 @@ def club_yardages(df: pd.DataFrame) -> list[dict]:
 
     results = []
     for club, shots in df.groupby("club", sort=False):
+        column = distance_column(str(club), shots)
+        # Mishits are always judged on carry, since a topped shot can still roll a long way
         solid = shots[shots["carry_yds"] >= SOLID_SHARE * shots["carry_yds"].quantile(0.75)]
         before = solid[solid["day"] < newest]
         new = solid[solid["day"] == newest]
-        entry = {"club": str(club), "number": _number(solid), "solid_shots": len(solid), "change": None}
+        entry = {"club": str(club), "number": _number(solid, column), "measure": column.removesuffix("_yds"), "solid_shots": len(solid), "change": None}
 
         if len(before) >= MIN_BEFORE and len(new) >= MIN_NEW:
-            old, now = _number(before), entry["number"]
+            old, now = _number(before, column), entry["number"]
             diff = now - old
-            agree = ((new["carry_yds"] - old) * diff > 0).mean()
-            if abs(diff) >= MIN_CHANGE_YDS and agree >= MIN_AGREEMENT:
+            agree = ((new[column] - old) * diff > 0).mean()
+            if abs(diff) >= MIN_CHANGE_YDS[column] and agree >= MIN_AGREEMENT:
                 entry["change"] = {"from": old, "to": now, "date": newest.strftime("%Y-%m-%d"), "shots": len(new)}
         results.append(entry)
     return results

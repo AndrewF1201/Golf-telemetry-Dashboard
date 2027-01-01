@@ -57,13 +57,13 @@ function yardageHTML() {
   const advice = changes.map(y => {
     const c = y.change;
     const up = c.to > c.from;
-    return "<li style='margin-bottom:6px;'>Change your club number for <b>" + esc(y.club) + "</b> to <b>" + c.to + " yds</b> this week. It has gone <b>"
+    return "<li style='margin-bottom:6px;'>Change your club number for <b>" + esc(y.club) + "</b> to <b>" + c.to + " yds " + y.measure + "</b> this week. It has gone <b>"
       + (up ? "up " : "down ") + Math.abs(c.to - c.from) + " yds</b> from " + c.from + " (" + c.shots + " solid shots on " + esc(c.date) + ").</li>";
   }).join("");
   const numbers = state.yardages.map(y => "<div style='padding:6px 10px; border:1px solid rgba(255,255,255,0.1); border-radius:10px;"
-    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + y.number + "</b></div>").join("");
+    + (y.solid_shots < MIN_SAMPLE ? " opacity:0.5;" : "") + "'>" + esc(y.club) + " <b>" + y.number + "</b> " + y.measure + "</div>").join("");
 
-  return "<div class='m-card' style='margin-bottom:14px;'><div class='m-label'>Your Club Numbers (carry yds)</div>"
+  return "<div class='m-card' style='margin-bottom:14px;'><div class='m-label'>Your Club Numbers (yds)</div>"
     + (advice ? "<ul style='margin:8px 0; padding-left:18px; font-size:14px; color:#e6efe8;'>" + advice + "</ul>"
       : "<p style='margin:8px 0; font-size:14px; color:#e6efe8;'>No number changes this week.</p>")
     + "<div style='display:flex; flex-wrap:wrap; gap:8px; font-size:13px; color:#e6efe8;'>" + numbers + "</div>"

@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 COLUMNS = {
+    "club": "club_type",
     "club name": "club",
     "Ball (mph)": "ball_speed_mph",
     "Club (mph)": "club_speed_mph",
