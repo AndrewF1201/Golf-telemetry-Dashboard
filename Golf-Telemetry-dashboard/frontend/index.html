@@ -16,14 +16,15 @@
   <div class="app">
     <header class="top-bar">
       <nav class="tab-nav" aria-label="Primary">
-        <button class="tab-btn active" data-view="numbers">Bag</button>
-        <button class="tab-btn" data-view="shots">Shots</button>
-        <button class="tab-btn" data-view="practice">Practice</button>
-        <button class="tab-btn" data-view="target">Target</button>
+        <button id="tabNumbers" class="tab-btn active" type="button" onclick="setTab('numbers')">Bag</button>
+        <button id="tabShots" class="tab-btn" type="button" onclick="setTab('shots')">Shots</button>
+        <button id="tabPractice" class="tab-btn" type="button" onclick="setTab('practice')">Practice</button>
+        <button id="tabTarget" class="tab-btn" type="button" onclick="setTab('target')">Target</button>
       </nav>
       <div class="bar-group">
         <select id="sessionSelect" class="pill" aria-label="Session"></select>
-        <label class="pill pill-upload" for="csvUpload">Upload</label>
+        <span id="shotTotalLabel" class="shot-badge">0 Shots</span>
+        <label id="uploadWrap" class="pill pill-upload" for="csvUpload">Upload</label>
         <input id="csvUpload" type="file" accept=".csv" hidden />
       </div>
     </header>
@@ -32,16 +33,22 @@
     <section id="viewNumbers" class="view-panel active">
       <div class="numbers-wrap">
         <div class="numbers-meta">
-          <div class="meta-label" id="numbersSubtitle">Showing: All sessions</div>
-          <label class="pill" style="display:inline-flex; align-items:center; gap:6px;">
-            <input id="showIncompleteToggle" type="checkbox" />
-            Show incomplete
-          </label>
+          <div class="meta-label" id="numbersMetaText">Showing: All sessions</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <label class="pill" style="display:inline-flex; align-items:center; gap:6px;">
+              <input id="outlierToggle" type="checkbox" checked />
+              Remove mishits
+            </label>
+            <label class="pill" style="display:inline-flex; align-items:center; gap:6px;">
+              <input id="showIncompleteToggle" type="checkbox" />
+              Show incomplete
+            </label>
+          </div>
         </div>
-        <div id="numbersContent"></div>
+        <div id="numbersGrid"></div>
         <div class="numbers-footer">
           <div class="footer-hint">Tap a club to see its shots</div>
-          <button id="finishSessionBtn" class="finish-btn" type="button">Finish session</button>
+          <button id="finishSessionBtn" class="finish-btn" type="button" onclick="document.getElementById('finishDialog').showModal()">Finish session</button>
         </div>
       </div>
     </section>
@@ -51,13 +58,14 @@
       <div class="shots-toolbar">
         <div class="bar-group">
           <div class="club-pill">
-            <img id="clubIcon" src="/images/qi4d.jpg" alt="" />
+            <img id="clubImg" src="/images/qi4d.jpg" alt="" />
             <select id="clubSelect" aria-label="Club"></select>
           </div>
-          <div class="club-pill compare" id="compareWrap" style="display:none;">
+          <div class="club-pill compare">
             <select id="compareSelect" aria-label="Compare club"></select>
           </div>
-          <button id="compareBtn" class="pill" type="button">Compare</button>
+          <button id="btn3D" class="pill active-pill" type="button" onclick="setViewMode('3D')">3D</button>
+          <button id="btn2D" class="pill" type="button" onclick="setViewMode('2D')">2D</button>
         </div>
         <div class="bar-group">
           <select id="corridorSelect" class="pill" aria-label="Fairway size">
@@ -66,34 +74,69 @@
             <option value="20" selected>Fairway Size: ±20y</option>
             <option value="25">Fairway Size: ±25y</option>
           </select>
-          <button id="gappingBtn" class="pill" type="button">Gapping</button>
-          <span id="shotCountBadge" class="shot-badge">0 shots</span>
+          <div class="yard-box">
+            <input id="targetYardInput" type="number" inputmode="numeric" placeholder="150" oninput="updateYardRec()" />
+            <span id="yardRecText" class="yard-rec">yd</span>
+          </div>
+          <button id="btnTable" class="pill" type="button" onclick="toggleDrawer()">Gapping</button>
         </div>
       </div>
 
       <div class="stage">
         <div id="rangeChart"></div>
-        <aside id="metricRail" class="metric-rail"></aside>
+
+        <aside class="metric-rail">
+          <div class="m-card"><div class="m-label">Carry</div><div id="mCarry" class="m-val">—</div><div id="mCarrySub" class="m-sub">—</div></div>
+          <div class="m-card"><div class="m-label">Total</div><div id="mTotal" class="m-val">—</div><div id="mTotalSub" class="m-sub">—</div></div>
+          <div class="m-card"><div class="m-label">Roll</div><div id="mRoll" class="m-val">—</div><div id="mRollSub" class="m-sub">—</div></div>
+          <div class="m-card"><div class="m-label">Ball Speed</div><div id="mBall" class="m-val">—</div><div id="mBallSub" class="m-sub">—</div></div>
+          <div class="m-card"><div class="m-label">Spin</div><div id="mSpin" class="m-val">—</div><div id="mSpinSub" class="m-sub">—</div></div>
+          <div class="m-card"><div class="m-label">Smash</div><div id="mSmash" class="m-val">—</div><div id="mSmashSub" class="m-sub">—</div></div>
+          <div class="m-card"><div class="m-label">Apex</div><div id="mApex" class="m-val">—</div><div id="mApexSub" class="m-sub">—</div></div>
+        </aside>
+
         <div class="playback-bar" id="playbackBar">
-          <button id="prevShotBtn" class="step-btn" type="button">&larr;</button>
-          <span class="stepper-inline">Shot <strong id="shotIdxLabel">0/0</strong></span>
-          <button id="nextShotBtn" class="step-btn" type="button">&rarr;</button>
-          <button id="playShotsBtn" class="step-btn" type="button">Play</button>
+          <button class="step-btn" type="button" onclick="stepShot(-1)">&larr;</button>
+          <span class="stepper-inline">Shot <strong id="shotIdxLabel">ALL</strong> <span id="shotCountLabel">of 0</span></span>
+          <button class="step-btn" type="button" onclick="stepShot(1)">&rarr;</button>
+          <button id="btnPlay" class="step-btn" type="button" onclick="toggleReplay()"><span id="playTitle">Replay</span></button>
+          <button class="step-btn" type="button" onclick="showAllShots()">All</button>
         </div>
-        <div class="hinge-bar">
+
+        <div id="hingeBar" class="hinge-bar">
           <span>View</span>
-          <input id="cameraTilt" type="range" min="15" max="85" value="40" />
-          <button id="resetCameraBtn" class="hinge-reset" type="button">Reset</button>
+          <input id="camHinge" type="range" min="-2" max="2" step="0.1" value="0" oninput="hingeCamera(this.value)" />
+          <button class="hinge-reset" type="button" onclick="resetHinge()">Reset</button>
         </div>
+
         <div class="source-note">FlightScope Mevo+</div>
       </div>
 
-      <div id="gappingDrawer" class="drawer" aria-hidden="true">
+      <div id="tableDrawer" class="drawer" aria-hidden="true">
         <div class="drawer-head">
           <h2 class="serif" style="margin:0;">Bag Gapping</h2>
-          <button id="closeGappingBtn" class="pill" type="button">Close</button>
+          <button class="pill" type="button" onclick="toggleDrawer()">Close</button>
         </div>
-        <div id="gappingTableWrap"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Club</th>
+              <th>Shots</th>
+              <th>Carry</th>
+              <th>Gap</th>
+              <th>Carry &sigma;</th>
+              <th>Offline &sigma;</th>
+              <th>Ball</th>
+              <th>Club</th>
+              <th>Spin</th>
+              <th>Smash</th>
+              <th>Tour Gap</th>
+              <th>Apex</th>
+              <th>Descent</th>
+            </tr>
+          </thead>
+          <tbody id="gappingBody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -130,7 +173,7 @@
     <h3 style="margin-top:0;">Finish Session</h3>
     <div id="finishDialogBody"></div>
     <div class="dialog-actions">
-      <button id="closeFinishDialog" class="pill" type="button">Close</button>
+      <button class="pill" type="button" onclick="document.getElementById('finishDialog').close()">Close</button>
     </div>
   </dialog>
 
