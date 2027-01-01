@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
 </head>
 <body>
@@ -150,35 +150,47 @@
     <!-- TAB 4: Target / On-Course Caddy -->
     <section id="viewTarget" class="view-panel">
       <div class="target-wrap">
-        <div class="m-card target-input-card">
-          <div class="m-label">Target Yardage</div>
-          <div class="target-row">
-            <input id="targetYardsInput" type="number" inputmode="numeric" min="5" max="350" value="65" aria-label="Yards to target" />
-            <span class="target-unit">yds</span>
+        <div class="tc-card">
+          <div class="tc-stepper">
+            <button id="targetMinusBtn" class="tc-step-btn" type="button" aria-label="Decrease yardage">&minus;</button>
+            <div class="tc-yard-display">
+              <input id="targetYardsInput" type="number" inputmode="numeric" min="5" max="350" value="131" aria-label="Yards to pin" />
+              <div class="tc-yard-label">yards to pin</div>
+            </div>
+            <button id="targetPlusBtn" class="tc-step-btn" type="button" aria-label="Increase yardage">+</button>
           </div>
-          <p class="target-hint">Enter your rangefinder number (slope on or off), then tap an adjustment below if needed:</p>
+          <div class="tc-divider"></div>
+          <div id="targetResult" class="tc-result"></div>
+        </div>
 
-          <div class="target-section">
-            <div class="target-sublabel">Conditions <span class="target-effect">Adds/subtracts yards to your target</span></div>
-            <div class="target-chips" role="group" aria-label="Conditions">
-              <button class="pill active-pill" type="button" data-adj="0">Stock (0)</button>
-              <button class="pill" type="button" data-adj="5">Into wind (+5)</button>
-              <button class="pill" type="button" data-adj="10">Strong wind (+10)</button>
-              <button class="pill" type="button" data-adj="-5">Downwind (-5)</button>
-              <button class="pill" type="button" data-adj="5">Rough (+5)</button>
+        <div class="tc-card tc-controls">
+          <div class="tc-group">
+            <div class="tc-group-label">Wind</div>
+            <div class="tc-seg tc-seg-4 wind-chips" role="group" aria-label="Wind">
+              <button class="tc-opt active" type="button" data-wind="0"><span>None</span><small>0</small></button>
+              <button class="tc-opt" type="button" data-wind="5"><span>Into</span><small>+5</small></button>
+              <button class="tc-opt" type="button" data-wind="10"><span>Strong</span><small>+10</small></button>
+              <button class="tc-opt" type="button" data-wind="-5"><span>Down</span><small>&minus;5</small></button>
             </div>
           </div>
 
-          <div class="target-section">
-            <div class="target-sublabel">Pin Location <span class="target-effect">Active inside 80 yds &bull; 58&deg; high vs. 52&deg; 1/2 shot</span></div>
-            <div class="pin-chips" role="group" aria-label="Pin location">
-              <button class="pill" type="button" data-pin="front">Front</button>
-              <button class="pill active-pill" type="button" data-pin="middle">Middle</button>
-              <button class="pill" type="button" data-pin="back">Back</button>
+          <div class="tc-group">
+            <div class="tc-group-label">Lie</div>
+            <div class="tc-seg tc-seg-2 lie-chips" role="group" aria-label="Lie">
+              <button class="tc-opt active" type="button" data-lie="0">Fairway</button>
+              <button class="tc-opt" type="button" data-lie="5">Rough +5</button>
+            </div>
+          </div>
+
+          <div class="tc-group">
+            <div class="tc-group-label">Pin</div>
+            <div class="tc-seg tc-seg-3 pin-chips" role="group" aria-label="Pin location">
+              <button class="tc-opt" type="button" data-pin="front"><span>Front</span><small>+5</small></button>
+              <button class="tc-opt active" type="button" data-pin="middle"><span>Middle</span><small>0</small></button>
+              <button class="tc-opt" type="button" data-pin="back"><span>Back</span><small>&minus;5</small></button>
             </div>
           </div>
         </div>
-        <div id="targetResult"></div>
       </div>
     </section>
   </div>
@@ -196,7 +208,7 @@
   <script src="/static/charts.js"></script>
   <script src="/static/goals.js"></script>
   <script src="/static/summary.js"></script>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/static/sw.js").catch(() => {});
