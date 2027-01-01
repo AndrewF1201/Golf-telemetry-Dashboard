@@ -1,4 +1,4 @@
-const CACHE_NAME = "gtee-v2";
+const CACHE_NAME = "gtee-v3";
 const APP_ASSETS = [
   "/",
   "/static/styles.css",
@@ -33,7 +33,6 @@ self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
 
-  // Network-first for API data so online updates win, falling back to cache offline
   if (req.url.includes("/api/")) {
     event.respondWith(
       fetch(req)
@@ -47,7 +46,6 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Cache-first for static app shell assets
   event.respondWith(
     caches.match(req).then(cached => cached || fetch(req))
   );
