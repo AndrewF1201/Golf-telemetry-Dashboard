@@ -31,6 +31,12 @@
     <!-- TAB 1: MY NUMBERS (default landing view) -->
     <main class="view-panel active" id="viewNumbers">
       <div class="numbers-wrap">
+        <div class="numbers-meta">
+          <span class="meta-label" id="numbersMetaText">Showing: All sessions</span>
+          <label class="pill" style="display:inline-flex; align-items:center; gap:6px;">
+            <input type="checkbox" id="showIncompleteToggle" /> Show incomplete
+          </label>
+        </div>
         <div id="numbersGrid"></div>
         <div class="numbers-footer">
           <span class="footer-hint">Tap a club to see its shots</span>
@@ -147,9 +153,9 @@
   <dialog id="finishDialog" aria-labelledby="finishTitle">
     <h2 id="finishTitle">Your Club Numbers</h2>
     <p>Yards, from your latest 20 solid shots with each club. Faded rows need more shots before you rely on them.</p>
-    <p><b>Play</b> is your average. With water or a bunker short, take the club whose <b>To clear</b> number covers it. With trouble long, take the shorter club.</p>
+    <p><b>Play</b> is your average. With water or a bunker short, take the club whose <b>Safe carry</b> number covers it. With trouble long, take the shorter club.</p>
     <table>
-      <thead><tr><th>Club</th><th>Play</th><th>Measure</th><th>To clear (carry)</th><th>Range</th><th>Solid shots</th></tr></thead>
+      <thead><tr><th>Club</th><th>Play</th><th>Measure</th><th>Safe carry</th><th>Range</th><th>Solid shots</th></tr></thead>
       <tbody id="finishBody"></tbody>
     </table>
     <div class="dialog-actions">
