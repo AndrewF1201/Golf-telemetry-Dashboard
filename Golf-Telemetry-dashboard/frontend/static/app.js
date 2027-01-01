@@ -37,6 +37,7 @@ const state = {
   activeShotIndex: -1,
   corridorWidth: 20,
   yardages: [],
+  showIncomplete: false,
   goals: loadGoals(),
   spotlight: "worst",
   lastOutliers: null,
@@ -82,33 +83,57 @@ function setTab(tab) {
   if (tab === "practice") renderSummary();
 }
 
+function sessionDisplayLabel() {
+  return {
+    ALL: "All sessions",
+    LAST3: "Last 3 sessions",
+    LAST30D: "Last 30 days"
+  }[state.activeSession] || state.activeSession || "All sessions";
+}
+
 function renderNumbers() {
   const grid = document.getElementById("numbersGrid");
+  const meta = document.getElementById("numbersMetaText");
   if (!grid) return;
-  if (!state.yardages.length) {
-    grid.innerHTML = "<p style='color:var(--muted);'>No club numbers yet.</p>";
+
+  const totalSolid = state.yardages.reduce((sum, y) => sum + (y.solid_shots || 0), 0);
+  const readyCount = state.yardages.filter(y => y.solid_shots >= MIN_SAMPLE).length;
+  const hiddenCount = state.yardages.length - readyCount;
+
+  if (meta) {
+    meta.textContent = "Showing: " + sessionDisplayLabel() + " \u2022 " + totalSolid + " solid shots"
+      + (!state.showIncomplete && hiddenCount > 0 ? " (" + hiddenCount + " incomplete hidden)" : "");
+  }
+
+  const visible = state.showIncomplete
+    ? state.yardages
+    : state.yardages.filter(y => y.solid_shots >= MIN_SAMPLE);
+
+  if (!visible.length) {
+    grid.innerHTML = "<p style='color:var(--muted);'>No clubs have " + MIN_SAMPLE
+      + "+ solid shots in this selection yet. Toggle <b>Show incomplete</b> to view them.</p>";
     return;
   }
 
-  const woods = state.yardages.filter(y => y.measure === "total");
-  const irons = state.yardages.filter(y => y.measure !== "total");
+  const woods = visible.filter(y => y.measure === "total");
+  const irons = visible.filter(y => y.measure !== "total");
 
   const cardHTML = y => {
     const ready = y.solid_shots >= MIN_SAMPLE;
     const missing = MIN_SAMPLE - y.solid_shots;
-    let sub = "clear " + y.safe_carry;
-    let subCls = "num-sub";
-    if (!ready) {
-      sub = missing + " more shot" + (missing === 1 ? "" : "s");
-    } else if (y.change) {
+    const sub = ready ? ("safe carry " + y.safe_carry) : (missing + " more shot" + (missing === 1 ? "" : "s"));
+
+    let changePill = "";
+    if (ready && y.change) {
       const diff = +(y.change.to - y.change.from).toFixed(1);
-      sub = (diff >= 0 ? "up " : "down ") + Math.abs(diff) + " this week";
-      subCls = "num-sub change";
+      const cls = diff < 0 ? "num-pill down" : "num-pill";
+      changePill = "<span class='" + cls + "'>" + (diff >= 0 ? "up " : "down ") + Math.abs(diff) + " this week</span>";
     }
+
     return "<button class='num-card" + (ready ? "" : " low") + "' data-open-club='" + esc(y.club) + "'>"
-      + "<span class='num-club'>" + esc(y.club) + "</span>"
+      + "<div class='num-head'><span class='num-club'>" + esc(y.club) + "</span>" + changePill + "</div>"
       + "<span class='num-val'>" + (ready ? y.number : "—") + "</span>"
-      + "<span class='" + subCls + "'>" + esc(sub) + "</span>"
+      + "<span class='num-sub'>" + esc(sub) + "</span>"
       + "</button>";
   };
 
@@ -388,6 +413,11 @@ function renderTable() {
       + "</tr>";
   }).join("");
 }
+
+document.getElementById("showIncompleteToggle").addEventListener("change", e => {
+  state.showIncomplete = e.target.checked;
+  renderNumbers();
+});
 
 document.getElementById("numbersGrid").addEventListener("click", e => {
   const card = e.target.closest("[data-open-club]");
