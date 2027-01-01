@@ -32,6 +32,7 @@ const state = {
   activeClub: "QI4D",
   compareClub: "NONE",
   activeSession: "",
+  activeTab: "numbers",
   viewMode: "3D",
   activeShotIndex: -1,
   corridorWidth: 20,
@@ -59,6 +60,68 @@ function sortClubsByLoft(clubs) {
     const orderB = CLUB_LOFT_ORDER[b.club] || 99;
     return orderA !== orderB ? orderA - orderB : a.club.localeCompare(b.club);
   });
+}
+
+function setTab(tab) {
+  state.activeTab = tab;
+  document.getElementById("tabNumbers").classList.toggle("active", tab === "numbers");
+  document.getElementById("tabShots").classList.toggle("active", tab === "shots");
+  document.getElementById("tabPractice").classList.toggle("active", tab === "practice");
+
+  document.getElementById("viewNumbers").classList.toggle("active", tab === "numbers");
+  document.getElementById("viewShots").classList.toggle("active", tab === "shots");
+  document.getElementById("viewPractice").classList.toggle("active", tab === "practice");
+
+  if (tab === "numbers") renderNumbers();
+  if (tab === "shots") {
+    document.getElementById("tableDrawer").classList.remove("open");
+    document.getElementById("btnTable").classList.remove("active-pill");
+    // Wait one tick so Plotly measures the newly visible container at full width
+    setTimeout(() => renderStage(), 0);
+  }
+  if (tab === "practice") renderSummary();
+}
+
+function renderNumbers() {
+  const grid = document.getElementById("numbersGrid");
+  if (!grid) return;
+  if (!state.yardages.length) {
+    grid.innerHTML = "<p style='color:var(--muted);'>No club numbers yet.</p>";
+    return;
+  }
+
+  const woods = state.yardages.filter(y => y.measure === "total");
+  const irons = state.yardages.filter(y => y.measure !== "total");
+
+  const cardHTML = y => {
+    const ready = y.solid_shots >= MIN_SAMPLE;
+    const missing = MIN_SAMPLE - y.solid_shots;
+    let sub = "clear " + y.safe_carry;
+    let subCls = "num-sub";
+    if (!ready) {
+      sub = missing + " more shot" + (missing === 1 ? "" : "s");
+    } else if (y.change) {
+      const diff = +(y.change.to - y.change.from).toFixed(1);
+      sub = (diff >= 0 ? "up " : "down ") + Math.abs(diff) + " this week";
+      subCls = "num-sub change";
+    }
+    return "<button class='num-card" + (ready ? "" : " low") + "' data-open-club='" + esc(y.club) + "'>"
+      + "<span class='num-club'>" + esc(y.club) + "</span>"
+      + "<span class='num-val'>" + (ready ? y.number : "—") + "</span>"
+      + "<span class='" + subCls + "'>" + esc(sub) + "</span>"
+      + "</button>";
+  };
+
+  let html = "";
+  if (woods.length) {
+    html += "<h3 class='numbers-group-title'>Woods and hybrid &middot; total yards</h3>"
+      + "<div class='numbers-cards'>" + woods.map(cardHTML).join("") + "</div>";
+  }
+  if (irons.length) {
+    html += "<h3 class='numbers-group-title'>Irons and wedges &middot; carry yards</h3>"
+      + "<div class='numbers-cards'>" + irons.map(cardHTML).join("") + "</div>";
+  }
+  grid.innerHTML = html;
 }
 
 function getVisibleClubs() {
@@ -89,33 +152,23 @@ function getVisibleShots() {
 
 function setViewMode(mode) {
   state.viewMode = mode;
-  document.getElementById("btn3D").classList.toggle("active", mode === "3D");
-  document.getElementById("btn2D").classList.toggle("active", mode === "2D");
+  document.getElementById("btn3D").classList.toggle("active-pill", mode === "3D");
+  document.getElementById("btn2D").classList.toggle("active-pill", mode === "2D");
   document.getElementById("tableDrawer").classList.remove("open");
-  document.getElementById("btnTable").classList.remove("active");
-  document.getElementById("summaryDrawer").classList.remove("open");
-  document.getElementById("btnSummary").classList.remove("active");
+  document.getElementById("btnTable").classList.remove("active-pill");
   document.getElementById("hingeBar").style.display = mode === "3D" ? "flex" : "none";
-  renderStage();
+  if (state.activeTab !== "shots") setTab("shots");
+  else renderStage();
 }
 
 function toggleDrawer() {
+  if (state.activeTab !== "shots") setTab("shots");
   const open = document.getElementById("tableDrawer").classList.toggle("open");
-  document.getElementById("btnTable").classList.toggle("active", open);
-  if (open) {
-    document.getElementById("summaryDrawer").classList.remove("open");
-    document.getElementById("btnSummary").classList.remove("active");
-  }
+  document.getElementById("btnTable").classList.toggle("active-pill", open);
 }
 
 function toggleSummary() {
-  const open = document.getElementById("summaryDrawer").classList.toggle("open");
-  document.getElementById("btnSummary").classList.toggle("active", open);
-  if (open) {
-    document.getElementById("tableDrawer").classList.remove("open");
-    document.getElementById("btnTable").classList.remove("active");
-    renderSummary();
-  }
+  setTab(state.activeTab === "practice" ? "shots" : "practice");
 }
 
 function showAllShots() {
@@ -142,8 +195,7 @@ function stopReplay() {
     clearInterval(state.replayTimer);
     state.replayTimer = null;
     document.getElementById("btnPlay").classList.remove("active");
-    document.getElementById("playTitle").innerHTML = "Play Shot Replay <span class=\"kbd\">P</span>";
-    document.getElementById("playSub").textContent = "Auto-cycle session flights";
+    document.getElementById("playTitle").textContent = "Replay";
   }
 }
 
@@ -151,8 +203,7 @@ function toggleReplay() {
   if (state.replayTimer) return stopReplay();
   if (!getVisibleShots().length) return;
   document.getElementById("btnPlay").classList.add("active");
-  document.getElementById("playTitle").innerHTML = "Pause Replay <span class=\"kbd\">P</span>";
-  document.getElementById("playSub").textContent = "Cycling flights...";
+  document.getElementById("playTitle").textContent = "Pause";
   stepShot(1);
   state.replayTimer = setInterval(() => stepShot(1), 1400);
 }
@@ -170,8 +221,6 @@ function resetHinge() {
 }
 
 function jumpToShot(club, carry, offline) {
-  document.getElementById("summaryDrawer").classList.remove("open");
-  document.getElementById("btnSummary").classList.remove("active");
   state.activeClub = club;
   document.getElementById("clubSelect").value = club;
   updateClubImg();
@@ -179,7 +228,6 @@ function jumpToShot(club, carry, offline) {
   state.activeShotIndex = idx >= 0 ? idx : 0;
   setViewMode("3D");
   updateCards();
-  renderStage();
 }
 
 function updateYardRec() {
@@ -203,8 +251,7 @@ async function loadData(isInitial) {
     state.lastOutliers = outliers;
     await fetchSessionMeta();
     if (isInitial) {
-      // Open on the most recent session (last in chronological order)
-      state.activeSession = state.sessions.length ? state.sessions[state.sessions.length - 1] : "ALL";
+      state.activeSession = "ALL";
     }
   }
 
@@ -220,8 +267,8 @@ async function loadData(isInitial) {
   state.activeShotIndex = -1;
   document.getElementById("shotTotalLabel").textContent = data.total_shots + " Shots";
 
-  sel.innerHTML = "<option value=\"ALL\">All Sessions (" + state.sessions.length + ")</option>"
-    + "<option value=\"LAST3\">Last 3 Sessions</option><option value=\"LAST30D\">Last 30 Days</option>"
+  sel.innerHTML = "<option value=\"ALL\">All sessions</option>"
+    + "<option value=\"LAST3\">Last 3 sessions</option><option value=\"LAST30D\">Last 30 days</option>"
     + state.sessions.map(s => "<option value=\"" + esc(s) + "\">" + esc(s) + "</option>").join("");
   sel.value = sessionVal;
 
@@ -243,8 +290,9 @@ async function loadData(isInitial) {
   updateCards();
   updateYardRec();
   renderTable();
-  if (document.getElementById("summaryDrawer").classList.contains("open")) renderSummary();
-  renderStage();
+  renderNumbers();
+  if (state.activeTab === "practice") renderSummary();
+  if (state.activeTab === "shots") renderStage();
 }
 
 function updateClubImg() {
@@ -261,7 +309,7 @@ function showStrike(club, smash, apex, descent, apexEst, descentEst) {
   document.getElementById("mApexSub").textContent = "Descent: " + descent + "\u00b0" + (descentEst ? " est." : "");
 }
 
-// Jump from a progress row to that club's 2D dispersion map
+// Jump from a My numbers card or progress row straight to that club's 2D dispersion map
 async function openClubMap(club) {
   if (!state.clubs.some(c => c.club === club)) {
     document.getElementById("sessionSelect").value = "ALL";
@@ -315,7 +363,6 @@ function updateCards() {
   }
 }
 
-// Calculate Gap to Next AFTER sorting by loft so the table matches row order
 function renderTable() {
   const gaps = carryGaps(state.clubs);
   document.getElementById("gappingBody").innerHTML = state.clubs.map((c, idx) => {
@@ -342,7 +389,11 @@ function renderTable() {
   }).join("");
 }
 
-// Summary content is rebuilt often, so listen on its container
+document.getElementById("numbersGrid").addEventListener("click", e => {
+  const card = e.target.closest("[data-open-club]");
+  if (card) openClubMap(card.dataset.openClub);
+});
+
 document.getElementById("summaryContent").addEventListener("click", e => {
   const toggle = e.target.closest("[data-spotlight]");
   if (toggle) {
@@ -353,36 +404,39 @@ document.getElementById("summaryContent").addEventListener("click", e => {
   const row = e.target.closest("[data-club]");
   if (row) openClubMap(row.dataset.club);
 });
+
 document.getElementById("summaryContent").addEventListener("keydown", e => {
   const row = e.target.closest("[data-club]");
   if (row && e.key === "Enter") openClubMap(row.dataset.club);
 });
-document.getElementById("sessionSelect").addEventListener("change", () => loadData(false));
 
+document.getElementById("sessionSelect").addEventListener("change", () => loadData(false));
 document.getElementById("outlierToggle").addEventListener("change", () => loadData(false));
 
 document.getElementById("corridorSelect").addEventListener("change", e => {
   state.corridorWidth = parseInt(e.target.value, 10) || 0;
-  renderStage();
-  if (document.getElementById("summaryDrawer").classList.contains("open")) renderSummary();
+  if (state.activeTab === "shots") renderStage();
+  if (state.activeTab === "practice") renderSummary();
 });
 
 document.getElementById("clubSelect").addEventListener("change", e => {
   state.activeClub = e.target.value;
   state.activeShotIndex = -1;
-  updateClubImg(); updateCards(); renderTable(); renderStage();
+  updateClubImg(); updateCards(); renderTable();
+  if (state.activeTab === "shots") renderStage();
 });
 
 document.getElementById("compareSelect").addEventListener("change", e => {
   state.compareClub = e.target.value;
   state.activeShotIndex = -1;
-  updateCards(); renderStage();
+  updateCards();
+  if (state.activeTab === "shots") renderStage();
 });
 
 document.getElementById("csvUpload").addEventListener("change", async e => {
   if (!e.target.files.length) return;
   const result = await uploadCsv(e.target.files[0]);
-  e.target.value = ""; // lets the same file be picked again
+  e.target.value = "";
   if (!result) return;
   const { ok, body } = result;
   if (ok) {
@@ -398,7 +452,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") stepShot(1);
   else if (e.key === "ArrowLeft") stepShot(-1);
   else if (e.key === " ") { e.preventDefault(); showAllShots(); }
-  else if (e.key.toLowerCase() === "s") toggleSummary();
+  else if (e.key.toLowerCase() === "s") setTab("practice");
   else if (e.key.toLowerCase() === "t") toggleDrawer();
   else if (e.key.toLowerCase() === "p") toggleReplay();
 });
