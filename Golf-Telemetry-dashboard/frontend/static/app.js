@@ -212,6 +212,15 @@ function distanceLineHTML(pin, pinName, target, best, alt) {
     + "</div>";
 }
 
+// Distance says which club; this says where to start it
+function sideHTML(y) {
+  if (!y || y.miss === undefined) return "";
+  if (!y.miss) return "<div class='tc-side'>No regular left or right miss. Start it at the pin.</div>";
+  const other = y.miss.side === "right" ? "left" : "right";
+  return "<div class='tc-side miss'>Usually finishes " + y.miss.yards + " yds " + y.miss.side
+    + ". <b>Start it " + y.miss.yards + " yds " + other + ".</b></div>";
+}
+
 function renderTargetCaddy() {
   const input = document.getElementById("targetYardsInput");
   const out = document.getElementById("targetResult");
@@ -261,6 +270,7 @@ function renderTargetCaddy() {
       "<div class='tc-hit-label'>Hit</div>"
       + "<div class='tc-club'>" + esc(rec.club) + "</div>"
       + "<div class='tc-desc'>" + esc(rec.desc) + "</div>"
+      + (targetPin === "back" ? "" : sideHTML(pool.find(y => y.club === rec.club)))
       + equationHTML([[rangefinder, "Pin"], [fmtSigned(windLieAdj), "Wind, lie"], [playsLike, "Plays like"]])
       + "<div class='tc-alt-row'><span class='tc-alt-label'>" + esc(rec.altLabel) + "</span><span class='tc-alt-club'>" + esc(rec.alt) + "</span></div>";
     return;
@@ -282,6 +292,7 @@ function renderTargetCaddy() {
     "<div class='tc-hit-label'>Hit</div>"
     + "<div class='tc-club'>" + esc(best.club) + "</div>"
     + "<div class='tc-number'>Your number: " + getNum(best) + " yds " + esc(best.measure || "carry") + "</div>"
+    + sideHTML(best)
     + distanceLineHTML(playsLike, pinName, aim, onLine(best), onLine(alt))
     + equationHTML([[rangefinder, "Pin"], [fmtSigned(windLieAdj), "Wind, lie"], [fmtSigned(pinAdj), pinLabel], [aim, "Target"]]);
 }
@@ -405,20 +416,6 @@ function jumpToShot(club, carry, offline) {
   updateCards();
 }
 
-function updateYardRec() {
-  const inp = document.getElementById("targetYardInput");
-  const out = document.getElementById("yardRecText");
-  if (!inp || !out) return;
-  const target = parseFloat(inp.value);
-  const reliable = state.clubs.filter(c => c.shots >= MIN_SAMPLE);
-  if (!target || !reliable.length) {
-    out.textContent = "yd";
-    return;
-  }
-  const best = reliable.reduce((a, b) => Math.abs(b.avg_carry - target) < Math.abs(a.avg_carry - target) ? b : a);
-  out.textContent = best.club + " (" + best.avg_carry + "y)";
-}
-
 async function loadData(isInitial) {
   stopReplay();
   const outlierEl = document.getElementById("outlierToggle");
@@ -473,7 +470,6 @@ async function loadData(isInitial) {
 
   updateClubImg();
   updateCards();
-  updateYardRec();
   renderTable();
   renderNumbers();
   if (state.activeTab === "practice") renderSummary();

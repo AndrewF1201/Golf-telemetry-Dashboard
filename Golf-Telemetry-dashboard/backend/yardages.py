@@ -16,6 +16,8 @@ TOTAL_NAME = re.compile(r"driver|wood|hybrid|rescue|\bDR\b|\b(?:[1-9]|1[01])\s?W
 # Names that don't say what kind of club they are
 OTHER_TOTAL = {"QI4D"}
 MIN_AGREEMENT = 0.7     # share of new shots that must be past the old number
+MIN_MISS_YDS = 5        # a typical finish closer to the line than this is not worth aiming off
+MIN_MISS_SHARE = 0.6    # share of shots that must finish on the same side
 
 
 def distance_column(club: str, shots: pd.DataFrame) -> str:
@@ -45,6 +47,18 @@ def _range(shots: pd.DataFrame, column: str) -> dict:
     return {"low": int(round(recent.min())), "high": int(round(recent.max()))}
 
 
+def _miss(shots: pd.DataFrame) -> dict | None:
+    """The side recent solid shots usually finish, or None when there is no clear one."""
+    offline = shots["offline_yds"].tail(RECENT_SHOTS)
+    typical = offline.median()
+    if abs(typical) < MIN_MISS_YDS:
+        return None
+    share = (offline * typical > 0).mean()
+    if share < MIN_MISS_SHARE:
+        return None
+    return {"side": "right" if typical > 0 else "left", "yards": int(round(abs(typical)))}
+
+
 def club_yardages(df: pd.DataFrame) -> list[dict]:
     """One entry per club: play number, solid shot count and any justified change."""
     if df.empty:
@@ -62,7 +76,7 @@ def club_yardages(df: pd.DataFrame) -> list[dict]:
         before = solid[solid["day"] < newest]
         new = solid[solid["day"] == newest]
         entry = {"club": str(club), "number": _number(solid, column), "measure": column.removesuffix("_yds"), "solid_shots": len(solid), "change": None,
-                 "carry": _number(solid, "carry_yds"), "total": _number(solid, "total_yds"), **_range(solid, column), "safe_carry": _safe_carry(solid)}
+                 "carry": _number(solid, "carry_yds"), "total": _number(solid, "total_yds"), **_range(solid, column), "safe_carry": _safe_carry(solid), "miss": _miss(solid)}
 
         if len(before) >= MIN_BEFORE and len(new) >= MIN_NEW:
             old, now = _number(before, column), entry["number"]
