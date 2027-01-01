@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=2" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
 </head>
 <body>
@@ -167,27 +167,27 @@
           <div class="tc-group">
             <div class="tc-group-label">Wind</div>
             <div class="tc-seg tc-seg-4 wind-chips" role="group" aria-label="Wind">
-              <button class="tc-opt active" type="button" data-wind="0"><span>None</span><small>0</small></button>
-              <button class="tc-opt" type="button" data-wind="5"><span>Into</span><small>+5</small></button>
-              <button class="tc-opt" type="button" data-wind="10"><span>Strong</span><small>+10</small></button>
-              <button class="tc-opt" type="button" data-wind="-5"><span>Down</span><small>&minus;5</small></button>
+              <button class="tc-opt active" type="button" data-wind="none"><span>None</span><small data-adj-label="wind.none"></small></button>
+              <button class="tc-opt" type="button" data-wind="into"><span>Into</span><small data-adj-label="wind.into"></small></button>
+              <button class="tc-opt" type="button" data-wind="strong"><span>Strong</span><small data-adj-label="wind.strong"></small></button>
+              <button class="tc-opt" type="button" data-wind="down"><span>Down</span><small data-adj-label="wind.down"></small></button>
             </div>
           </div>
 
           <div class="tc-group">
             <div class="tc-group-label">Lie</div>
             <div class="tc-seg tc-seg-2 lie-chips" role="group" aria-label="Lie">
-              <button class="tc-opt active" type="button" data-lie="0">Fairway</button>
-              <button class="tc-opt" type="button" data-lie="5">Rough +5</button>
+              <button class="tc-opt active" type="button" data-lie="fairway"><span>Fairway</span><small data-adj-label="lie.fairway"></small></button>
+              <button class="tc-opt" type="button" data-lie="rough"><span>Rough</span><small data-adj-label="lie.rough"></small></button>
             </div>
           </div>
 
           <div class="tc-group">
             <div class="tc-group-label">Pin</div>
             <div class="tc-seg tc-seg-3 pin-chips" role="group" aria-label="Pin location">
-              <button class="tc-opt" type="button" data-pin="front"><span>Front</span><small>+5</small></button>
-              <button class="tc-opt active" type="button" data-pin="middle"><span>Middle</span><small>0</small></button>
-              <button class="tc-opt" type="button" data-pin="back"><span>Back</span><small>&minus;5</small></button>
+              <button class="tc-opt" type="button" data-pin="front"><span>Front</span><small class="pin-adj-num" data-adj-label="pin.front"></small></button>
+              <button class="tc-opt active" type="button" data-pin="middle"><span>Middle</span><small class="pin-adj-num" data-adj-label="pin.middle"></small></button>
+              <button class="tc-opt" type="button" data-pin="back"><span>Back</span><small class="pin-adj-num" data-adj-label="pin.back"></small></button>
             </div>
           </div>
         </div>
@@ -208,7 +208,7 @@
   <script src="/static/charts.js"></script>
   <script src="/static/goals.js"></script>
   <script src="/static/summary.js"></script>
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=4"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/static/sw.js").catch(() => {});
